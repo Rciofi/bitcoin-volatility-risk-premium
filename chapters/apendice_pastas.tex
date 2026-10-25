@@ -15,7 +15,7 @@ bitcoin-volatility-risk-premium/
 │   ├── dvol_30d_full.csv      # índice DVOL diário (Deribit)
 │   ├── vrp_30d_dataset.csv    # VH, RV, IV, HBVRP e RBVRP
 │   ├── vrp_with_targets.csv   # + retornos futuros: amostra completa
-│   ├── ml_dataset_T4.csv      # alvo e 17 variáveis: amostra de modelagem
+│   ├── ml_dataset_T4.csv      # alvo e 15 variáveis: amostra de modelagem
 │   ├── regimes_T9.csv         # cortes e regimes de volatilidade
 │   ├── previsoes_bvrp_T5.csv  # BVRP previsto pelos cinco modelos
 │   └── previsoes_bvrp_T11.csv # BVRP previsto pelo modelo em árvore
@@ -69,11 +69,13 @@ As pastas \arq{figs/} e \arq{tables/} têm os mesmos cinco temas: dados
           \arq{descritivas_C3_regimes.py}.
     \item \textbf{Previsão do RBVRP}: \arq{previsao_bvrp_T5.py} e
           \arq{interacao_regime_T9.py}; depois, \arq{mcs_previsao_T5.py} e
-          \arq{publicar_cap5.py}.
+          \arq{publicar_cap5.py}, que grava também a colinearidade das
+          variáveis em \arq{outputs/T5/colinearidade_T5.csv}.
     \item \textbf{Retornos}: \arq{retorno_bvrp_T11.py} e
           \arq{descritivas_C7.py}; depois, \arq{publicar_cap7.py}. O
-          \arq{retorno_bvrp_T10.py} e o \arq{publicar_cap6.py} são da versão
-          anterior e não entram no texto; o \arq{retorno_bvrp_T11.py} lê as
+          \arq{retorno_bvrp_T10.py} e o \arq{publicar_cap6.py} são da tag
+          \texttt{v4.3} do repositório e não entram no texto; o
+          \arq{retorno_bvrp_T11.py} lê as
           saídas do \arq{retorno_bvrp_T10.py} na etapa do teste conjunto,
           que também não entra no texto. Em seguida, os diagnósticos
           do B2, em \arq{code/diagnostico_b2/}: \arq{diagnostico_b2.py},
@@ -99,6 +101,7 @@ Salvo indicação, os scripts estão em \arq{code/} e rodam a partir da raiz
 do repositório, com \texttt{python code/<script>.py}.
 
 \section{Reprodutibilidade}
+\label{sec:pastas-reprodutibilidade}
 
 Os modelos com componente aleatório usam semente fixa: 42 nas árvores e nas
 permutações do placebo; 20261001 nas reamostragens do \textit{model
@@ -106,3 +109,26 @@ confidence set}; e 20261020 nas do bootstrap de pares, nas do bootstrap
 paramétrico do regressor gerado e nas simulações do Apêndice~\ref{app:b2}. As
 tabelas e as figuras do texto são gravadas pelos scripts, sem edição manual.
 A Nota Metodológica resume as escolhas de implementação.
+
+O repositório guarda também tabelas e figuras que não são citadas no texto.
+As tabelas \arq{tab_principal}, \arq{tab_robustez}, \arq{tab_conjunto} e
+\arq{tab_regime} de \arq{tables/retornos_nao_linear/} e a figura
+\arq{fig_betas.png} de \arq{figs/retornos_nao_linear/} (etapas
+\arq{retorno} e \arq{conjunto} do \arq{retorno_bvrp_T11.py}), e as tabelas
+\arq{tab_principal}, \arq{tab_conjunto}, \arq{tab_robustez},
+\arq{tab_componentes} e \arq{tab_regime} de \arq{tables/retornos_linear/} e
+a figura \arq{fig_betas.png} de \arq{figs/retornos_linear/}
+(\arq{retorno_bvrp_T10.py}), permanecem as da tag \texttt{v4.3} do
+repositório, a tag que reproduz a versão com 17 variáveis nas árvores e 16 nos
+modelos lineares; os geradores só as refazem no modo legado
+(\texttt{BVRP\_LEGADO=1}). A tabela \arq{tab_arvore_retorno}, da
+etapa \arq{arvore_retorno} do \arq{retorno_bvrp_T11.py}, foi refeita com as
+15 variáveis e também não é citada no texto. Como as saídas dessa etapa no
+repositório passaram a ser as da lista atual, \texttt{BVRP\_LEGADO=1} dentro
+do repositório só reproduz os resultados da tag \texttt{v4.3} depois de
+refazer essa etapa no modo legado; o mesmo vale para a ponte com o retorno
+simples da Seção~\ref{sec:apb2-ponte}, que lê essas saídas. A reprodução
+exata desses resultados é feita a partir da tag \texttt{v4.3} do repositório.
+Nos nomes de casos e de arquivos de \arq{outputs/diagnostico_b2/} e
+\arq{outputs/B2/}, o prefixo \texttt{q16} é um identificador herdado da tag
+\texttt{v4.3}, e não o número de previsores, que é 15.

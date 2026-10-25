@@ -24,7 +24,7 @@ ele grava as saídas, dentro de \arq{outputs/}.
           duas janelas e as duas medidas do prêmio;
           \arq{code/build_targets.py} acrescenta os retornos futuros e
           forma a amostra completa; \arq{code/build_ml_dataset_T4.py}
-          forma a amostra de modelagem, com o alvo e as 17 variáveis
+          forma a amostra de modelagem, com o alvo e as 15 variáveis
           explicativas; \arq{code/regimes_T9.py} estima os cortes e
           classifica os regimes.
     \item[Utilitários.] \arq{code/split_utils.py} gera as origens de
@@ -58,8 +58,10 @@ ele grava as saídas, dentro de \arq{outputs/}.
           retorno simples), \arq{code/wald_utils.py} (funções dos testes),
           \arq{code/retorno_bvrp_T11.py} (floresta para o RBVRP nas duas
           formas e quebras), \arq{code/descritivas_C7.py} (retorno por regime
-          e sinal do retorno) e \arq{code/retorno_bvrp_T10.py} (versão
-          anterior, não entra no texto).
+          e sinal do retorno) e \arq{code/retorno_bvrp_T10.py} (Capítulo~\ref{chap:retornos_linear}
+          da tag \texttt{v4.3} do repositório, mantido para
+          reprodutibilidade; não entra no texto,
+          Seção~\ref{sec:pastas-reprodutibilidade}).
     \item[Apêndice~\ref{app:estrategias}.] \arq{code/estrategias_A1.py}.
     \item[Apêndice~\ref{app:b2}.]
           \arq{code/diagnostico_b2/mc_rotacao_poder_b2.py} e
@@ -80,8 +82,14 @@ ele grava as saídas, dentro de \arq{outputs/}.
           as tabelas e as figuras dos
           Capítulos~\ref{chap:previsao_bvrp} a~\ref{chap:retornos_nao_linear}
           e dos Apêndices~\ref{app:estrategias}, \ref{app:b2} e~\ref{app:profundidade} a partir das saídas gravadas, sem
-          reestimar modelos; \arq{code/publicar_cap6.py} é da versão
-          anterior e não entra no texto.
+          reestimar modelos. O \arq{code/publicar_cap5.py} grava também
+          \arq{outputs/T5/colinearidade_T5.csv}, com o fator de inflação da
+          variância de cada variável e o número de condição
+          (Seção~\ref{sec:prev-regularizacao}), e o
+          \arq{code/publicar_cap7.py}, a tabela da floresta aplicada ao
+          retorno simples, \arq{tab_arvore_retorno.tex}, que não entra no
+          texto. O \arq{code/publicar_cap6.py} é da tag \texttt{v4.3} do
+          repositório e não entra no texto.
 \end{description}
 
 \section{Volatilidade histórica e prêmio}
