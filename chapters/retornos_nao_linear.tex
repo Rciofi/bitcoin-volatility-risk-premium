@@ -32,11 +32,8 @@ aleatória prevê o log-retorno de $t$ a $t+h$ diretamente:
 R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h},
 \label{eq:retnl-direto}
 \end{equation}
-em que $g_h$ é a floresta do horizonte $h$ e $X_t$ reúne as 17 variáveis
-explicativas do Capítulo~\ref{chap:previsao_bvrp}, em nível. Ao contrário do
-MQO do Capítulo~\ref{chap:retornos_linear}, a floresta não depende da
-inversão de uma matriz, e a colinearidade entre a volatilidade histórica de
-30 dias, o HBVRP e a IV não impede que as 17 entrem juntas. Em cada divisão, a
+em que $g_h$ é a floresta do horizonte $h$ e $X_t$ reúne as 15 variáveis
+explicativas do Capítulo~\ref{chap:previsao_bvrp}, em nível. Em cada divisão, a
 árvore escolhe a variável e o ponto de corte que mais reduzem o erro
 quadrático; efeitos de limiar e interações, como uma diferença entre regimes
 de volatilidade, saem do próprio modelo, sem corte nem variável indicadora
@@ -62,26 +59,25 @@ variáveis, o $R^2_{\text{fora}}$ deve ficar perto de zero.
 \label{sec:retnl-oos}
 
 A Tabela~\ref{tab:retnl-oos-floresta} apresenta os resultados. Até
-$h = 20$, o $R^2_{\text{fora}}$ contra a média histórica é praticamente nulo
-em $h = 1$ ($-0{,}00005$) e positivo e pequeno de $h = 5$ a $h = 20$ (de
-0,005 a 0,036); em $h = 30$ e $h = 60$, é
-negativo ($-0{,}029$ e $-0{,}110$). O Clark--West fica no limite de 5\% só
-em $h = 20$ ($p = 0{,}050$), e não depois do ajuste de Holm: o menor
-valor-$p$ ajustado é 0,300. O Diebold--Mariano não distingue a floresta da
-média histórica (valores-$p$ entre 0,40 e 0,99), do Ridge (entre 0,40 e
-0,81) nem do MQO (entre 0,35 e 0,90). Contra a previsão de retorno zero, a
-floresta só não perde em $h = 20$ ($R^2_{\text{fora}}$ de 0,0012).
+$h = 20$, o $R^2_{\text{fora}}$ contra a média histórica é positivo e pequeno:
+0,0016 em $h = 1$ e de 0,0017 a 0,025 de $h = 5$ a $h = 20$; em $h = 30$ e
+$h = 60$, é negativo ($-0{,}079$ e $-0{,}109$). O Clark--West não rejeita a
+5\% em nenhum horizonte: o menor valor-$p$ é 0,072, em $h = 20$, e o menor
+valor-$p$ ajustado por Holm é 0,430. O Diebold--Mariano não distingue a
+floresta da média histórica (valores-$p$ entre 0,40 e 0,96), do Ridge (entre
+0,40 e 0,97) nem do MQO (entre 0,41 e 0,88). Contra a previsão de retorno
+zero, a floresta só não perde em $h = 1$ ($R^2_{\text{fora}}$ de 0,0002).
 
 \input{tables/retornos_nao_linear/tab_oos_floresta}
 
-O $R^2$ dentro da amostra cresce com o horizonte, de 0,023 em $h = 1$ a
-0,182 em $h = 30$ e 0,176 em $h = 60$, enquanto o de fora fica negativo
+O $R^2$ dentro da amostra cresce com o horizonte, de 0,013 em $h = 1$ a
+0,211 em $h = 30$ e 0,176 em $h = 60$, enquanto o de fora fica negativo
 nesses dois horizontes. Com alvos de $h$ dias sobrepostos, as datas vizinhas
 do treino têm quase o mesmo alvo, e a floresta se ajusta ao ruído comum a
 elas: em $h = 60$, as 987 datas contêm só cerca de 16 períodos sem
 sobreposição. O placebo não indica vazamento entre treino e teste: seu
-$R^2_{\text{fora}}$ mediano fica entre $-0{,}004$ e $0{,}006$, e o maior das
-dez permutações, entre 0,002 e 0,015. Como no modelo linear, nenhum método
+$R^2_{\text{fora}}$ mediano fica entre $-0{,}011$ e $0{,}008$, e o maior das
+dez permutações, entre 0,003 e 0,021. Como no modelo linear, nenhum método
 supera a média histórica fora da amostra. A Seção~\ref{sec:apb2-ponte}, no
 Apêndice~\ref{app:b2}, compara estes resultados com os da floresta treinada
 no retorno simples.
@@ -107,28 +103,34 @@ IV:
 \label{eq:retnl-forma}
 \end{equation}
 em que $\hat f$ é uma floresta aleatória que prevê a volatilidade realizada nos
-30 dias seguintes, $\text{RV}_{t+1:t+30}$, com as 17 variáveis $X_t$, as
+30 dias seguintes, $\text{RV}_{t+1:t+30}$, com as 15 variáveis $X_t$, as
 origens, o embargo e a janela expansiva do Capítulo~\ref{chap:previsao_bvrp}.
 Como $\text{BVRP}_t = \mathbb{E}(\text{RV}_{t+1:t+30} \mid I_t) - \text{IV}_t$,
 subtrair a IV de $t$ da previsão da RV dá uma estimativa do prêmio.
 O Ridge também entra nas duas formas.
 
 A Tabela~\ref{tab:retnl-previsao} compara as previsões do RBVRP. Na forma
-$\hat f(X_t) - \text{IV}_t$, a floresta tem $R^2_{\text{fora}}$ de 0,009,
-contra 0,143 na forma direta e 0,223 do Ridge direto. A diferença vem da IV. A
+$\hat f(X_t) - \text{IV}_t$, a floresta tem $R^2_{\text{fora}}$ de $-0{,}126$,
+pior que o da média histórica, contra 0,153 na forma direta e 0,225 do Ridge
+direto. A diferença vem da IV. A
 forma~\eqref{eq:retnl-forma} impõe coeficiente $-1$ à IV de $t$, e a IV com
 coeficiente unitário prevê mal a volatilidade futura: a referência que só usa
 a IV, a média histórica da RV menos $\text{IV}_t$, tem $R^2_{\text{fora}}$ de
-$-0{,}59$. Na forma direta, o modelo aprende um efeito da IV menor que um. Com
-987 datas, porém, o Diebold--Mariano não distingue as duas formas da floresta
-($p = 0{,}28$), e no Ridge a diferença fica na fronteira ($p = 0{,}063$). A
-variável indicadora do regime de alta volatilidade, acrescentada às
-variáveis da floresta, piora a previsão (Diebold--Mariano contra a floresta
-sem ela, $p = 0{,}005$).
+$-0{,}59$. Na forma direta, o modelo aprende um efeito da IV menor que um. O
+Diebold--Mariano distingue as duas formas, na floresta ($p = 0{,}026$) e no
+Ridge ($p = 0{,}034$). Com as 17 variáveis, incluindo o HBVRP, o
+$R^2_{\text{fora}}$ dessa forma era 0,009. Uma hipótese, não testada aqui, é
+que, sem o HBVRP entre as variáveis, a floresta precise aproximar a diferença
+entre a VH e a IV por cortes separados em cada uma, o que as árvores
+aproximam mal. A variável indicadora do regime de alta volatilidade,
+acrescentada às variáveis da floresta, não muda a previsão de forma
+distinguível ($R^2_{\text{fora}}$ de $-0{,}109$; Diebold--Mariano contra a
+floresta sem ela, $p = 0{,}40$).
 
 \input{tables/retornos_nao_linear/tab_previsao_formas}
 
-A forma $\hat f(X_t) - \text{IV}_t$ prevê o RBVRP pior, e não encontramos evidência
+A forma $\hat f(X_t) - \text{IV}_t$ prevê o RBVRP pior, e até pior que a média
+histórica, e não encontramos evidência
 de que o BVRP previsto por ela preveja o retorno (Seção~\ref{sec:retnl-fator}).
 
 \subsection{BVRP previsto da floresta como fator único}
@@ -137,12 +139,13 @@ de que o BVRP previsto por ela preveja o retorno (Seção~\ref{sec:retnl-fator})
 O painel B da Tabela~\ref{tab:retlin-um-fator} regride o log-retorno no BVRP
 previsto pela floresta na forma $\hat f(X_t) - \text{IV}_t$, com os testes
 do Capítulo~\ref{chap:retornos_linear}. O coeficiente fica perto de zero e
-troca de sinal entre os horizontes, de $-0{,}106$ a $0{,}049$, e nenhum teste
-rejeita ($p \ge 0{,}64$; nos seis horizontes de uma vez, $p = 0{,}89$). Ao
-contrário do que ocorre com o BVRP previsto pelo Ridge, não encontramos
-relação entre o da floresta e o retorno em nenhum horizonte. A Seção~\ref{sec:apb2-regressor-gerado} trata o
-BVRP previsto da floresta como regressor gerado, e nenhum valor-$p$ fica
-abaixo de 0,29.
+troca de sinal entre os horizontes, de $-0{,}139$ a $0{,}031$, e nenhum teste
+rejeita ($p \ge 0{,}63$; nos seis horizontes de uma vez, $p = 0{,}955$). Com o
+BVRP previsto pelo Ridge, o coeficiente é negativo nos seis horizontes, ainda
+que sem significância depois do ajuste de Holm; com o da floresta, nem o sinal
+é estável, e não encontramos relação com o retorno em nenhum horizonte. A
+Seção~\ref{sec:apb2-regressor-gerado} trata o BVRP previsto da floresta como
+regressor gerado, e nenhum valor-$p$ fica abaixo de 0,39.
 
 \subsection{Como a árvore escolhe as quebras}
 \label{sec:retnl-quebras}
@@ -154,14 +157,16 @@ subseção verifica onde as árvores cortam, nas florestas que preveem o RBVRP
 A Figura~\ref{fig:retnl-importancia} mostra a importância das variáveis nas
 duas formas da floresta, pela redução de impureza dentro da amostra, média
 das 33 origens, e pelo aumento do erro quadrático médio fora da amostra
-quando a variável é permutada. Na forma direta, a volatilidade histórica dos
-30 dias anteriores é a variável mais importante pelos dois critérios; em
-seguida vêm, na redução de impureza, a IV e a VH de 60 dias e, na permutação,
-a VH de 90 dias. Na forma $\hat f(X_t) - \text{IV}_t$, a previsão do RBVRP é
-dominada pela IV, que entra com coeficiente $-1$ por construção, e pelo
-$\text{HBVRP}_t$, as duas variáveis cuja permutação mais aumenta
-o erro. Dentro do modelo da RV, a volatilidade histórica de 90 dias tem a
-maior redução de impureza (0,39), mas importância negativa por permutação fora
+quando a variável é permutada. Na forma direta, a IV tem a maior redução de
+impureza (0,200), seguida da volatilidade histórica dos 30 dias anteriores
+(0,186) e da de 60 dias (0,180); na permutação, as que mais aumentam o erro
+são a VH de 90 dias (2,53) e a de 30 dias (2,42). Na forma
+$\hat f(X_t) - \text{IV}_t$, as variáveis cuja permutação mais aumenta o erro
+são o prêmio realizado defasado (1,26) e a VH de 10 dias (1,04); a IV, como
+variável da floresta, pesa pouco (0,41), já que a IV subtraída na
+equação~\eqref{eq:retnl-forma} não é permutada. Dentro do modelo da RV, a
+volatilidade histórica de 90 dias tem a
+maior redução de impureza (0,41), mas importância negativa por permutação fora
 da amostra: permutá-la reduz o erro. A variável que a floresta mais usa
 dentro da amostra não ajuda fora dela, o que é coerente com o
 $R^2_{\text{fora}}$ baixo dessa forma.
@@ -182,10 +187,10 @@ direta, essa mediana vai de 55,6\% a 58,2\% a.a. nas 33 origens (mediana de
 56,1\%), e nenhuma redução de impureza vem de cortes entre 35\% e 40\%.
 
 Na forma $\hat f(X_t) - \text{IV}_t$, a VH de 30 dias aparece em 23 das 33
-origens, e a mediana ponderada vai de 45,2\% a 54,4\% a.a. (intervalo
-interquartil de 46,2\% a 48,9\%; mediana de 48,5\%); cerca de 1,6\% da
-redução de impureza da VH de 30 dias vem de cortes entre 35\% e 40\%, e no
-máximo 5\% numa origem. Nessa forma, a redução de impureza se concentra na VH
+origens, e a mediana ponderada vai de 45,2\% a 54,1\% a.a. (intervalo
+interquartil de 45,9\% a 48,9\%; mediana de 47,8\%); cerca de 2,8\% da
+redução de impureza da VH de 30 dias, no conjunto das origens, vem de cortes
+entre 35\% e 40\% (no máximo 8,0\% em uma origem). Nessa forma, a redução de impureza se concentra na VH
 de 90 dias, com cortes entre 60\% e 63\%, e na de 60 dias, perto de 63\%.
 Nas duas formas, a mediana ponderada dos cortes da VH de 30 dias, em cada
 origem, fica entre 45\% e 58\% a.a., acima do corte de $37{,}3\%$ a.a. e na
@@ -206,7 +211,7 @@ floresta separam a volatilidade alta da muito alta.
 
 A dependência parcial do BVRP previsto na VH de 30 dias
 (Figura~\ref{fig:retnl-dependencia}) é plana na maior parte do intervalo e, na
-forma direta, cai de 1 a 3 p.p. acima de cerca de 55\%: com a volatilidade
+forma direta, cai alguns pontos percentuais acima de cerca de 55\%: com a volatilidade
 histórica alta, a floresta prevê um prêmio mais negativo, isto é, uma
 volatilidade futura mais abaixo da IV. Na forma
 $\hat f(X_t) - \text{IV}_t$, o maior salto varia entre as origens.
@@ -215,7 +220,7 @@ $\hat f(X_t) - \text{IV}_t$, o maior salto varia entre as origens.
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{figs/retornos_nao_linear/fig_dependencia_parcial.png}
-    \caption[Dependência parcial do BVRP previsto na VH de 30 dias]{Dependência parcial do BVRP previsto na volatilidade histórica de 30 dias, nas duas formas da floresta, com o $\text{HBVRP}_t$ recalculado a cada valor da VH. Linhas cinza: as 33 origens; linha azul: a última origem.}
+    \caption[Dependência parcial do BVRP previsto na VH de 30 dias]{Dependência parcial do BVRP previsto na volatilidade histórica de 30 dias, nas duas formas da floresta, com o prêmio realizado defasado, $\text{RBVRP}_{t-30} = \text{VH}_{t-29:t} - \text{IV}_{t-30}$, recalculado a cada valor da VH. Linhas cinza: as 33 origens; linha azul: a última origem.}
     \label{fig:retnl-dependencia}
 \end{figure}
 }{}
@@ -284,7 +289,7 @@ as variáveis e o retorno, não encontra a previsibilidade que o modelo linear
 não encontrou. Aplicada diretamente ao log-retorno, ela não supera a média
 histórica em nenhum horizonte depois do ajuste de Holm, nem se distingue dos
 modelos lineares do Capítulo~\ref{chap:retornos_linear}; o $R^2$ dentro da
-amostra de 2\% a 18\%, com $R^2_{\text{fora}}$ negativo em 30 e 60 dias,
+amostra de 1\% a 21\%, com $R^2_{\text{fora}}$ negativo em 30 e 60 dias,
 indica que a floresta se ajusta ao ruído dos alvos sobrepostos. Não
 encontramos relação entre o BVRP previsto pela floresta e o retorno. As árvores que preveem
 o RBVRP cortam a VH de 30 dias, com mediana ponderada em cada origem entre
