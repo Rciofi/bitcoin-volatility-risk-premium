@@ -11,7 +11,7 @@ aleatória.
 
 Confirmamos a H1: o prêmio é negativo em média ($-8{,}76$ p.p.,
 $t = -5{,}15$). Na janela expansiva, todos os modelos de previsão têm erro fora da amostra menor que o da média
-histórica, e o Ridge reduz o da média em 22\%. A previsibilidade, porém, é
+histórica, e o Ridge reduz o da média em 22,5\%. A previsibilidade, porém, é
 modesta: o \textit{model confidence set} não separa os modelos da média
 histórica, e as previsões não antecipam os episódios de prêmio positivo. A
 medida também muda a leitura dos regimes: com o HBVRP, retrospectivo, o
@@ -21,24 +21,27 @@ prêmio é maior no regime de baixa volatilidade, como em
 Não encontramos evidência de que os retornos sejam previsíveis nesta amostra.
 Os testes conjuntos com
 tamanho controlado não rejeitam em nenhum horizonte, e nenhum modelo supera a
-média histórica fora da amostra depois do ajuste para os seis horizontes. O
-BVRP previsto pelo Ridge tem relação negativa com o retorno, na direção de
-\citet{bollerslev2009expected}, mas a evidência é fraca e frágil: só o
-horizonte de um dia fica abaixo de 5\% depois do ajuste de Holm, e só no
-bootstrap (ajustado, 0,030). Tratado como regressor gerado, esse resultado
-deixa de ser significativo após o ajuste de Holm ($p$-valores ajustados entre
-0,14 e 0,43, conforme o critério), mas o procedimento dá um limite superior
-conservador para o erro-padrão e não refuta a relação do
-Capítulo~\ref{chap:retornos_linear}. Com a floresta, não encontramos relação
-entre o BVRP previsto e o retorno. Com cerca de 33 observações
+média histórica fora da amostra depois do ajuste para os seis horizontes. O BVRP
+previsto pelo Ridge tem relação negativa com o retorno nos seis horizontes, na
+direção de \citet{bollerslev2009expected}, mas nenhum horizonte é significante
+depois do ajuste de Holm, nem com o BVRP previsto tratado como dado nem como
+regressor gerado:
+em $h = 1$, o bootstrap ajustado dá 0,078 e, com o regressor gerado, os
+valores-$p$ ajustados ficam entre 0,30 e 0,58, conforme o critério, num
+procedimento que dá um limite superior conservador para o erro-padrão. Com o
+retorno simples no lugar do log-retorno, o bootstrap em $h = 1$ dá valor-$p$
+ajustado de 0,036, mas a rotação, de melhor tamanho, não rejeita
+(Seção~\ref{sec:apb2-ponte}). Na forma $\hat f(X_t) - \text{IV}_t$, a floresta
+aleatória prevê o RBVRP pior que a média histórica, resultado sensível à lista
+de variáveis, e o BVRP previsto por ela não tem relação com o retorno. Com cerca
+de 33 observações
 independentes fora da amostra, os testes têm pouco poder, e a falta de
 rejeição é ausência de evidência, e não evidência de ausência de
 previsibilidade.
 
-Com exceção da posição vendida no regime de baixa volatilidade, cujo
-resultado reflete a queda do Bitcoin nesse regime, nenhuma das regras de
-negociação do Apêndice~\ref{app:estrategias} supera o compra e manutenção em
-índice de Sharpe.
+No Apêndice~\ref{app:estrategias}, nenhuma regra de negociação supera o compra e
+manutenção de forma robusta: a direção que fica à frente no índice de Sharpe
+muda entre quantis vizinhos e entre regimes de volatilidade.
 
 \section{Limitações}
 \label{sec:concl-limitacoes}

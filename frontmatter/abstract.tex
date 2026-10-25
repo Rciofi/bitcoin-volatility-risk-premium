@@ -10,9 +10,17 @@ subsequent realized volatility.
 Linear and machine learning models have lower out-of-sample errors than the
 historical mean in the expanding window, but the model confidence set does not
 separate them from it. We find no evidence that the variables available at $t$
-predict Bitcoin log returns over 1 to 60 days, either with a linear model or with a random forest. The Ridge-forecast
-BVRP precedes lower returns, but the evidence is weak and fragile, limited to
-the one-day horizon. With few independent observations, the lack of rejection
+predict Bitcoin log returns over 1 to 60 days, either with a linear model or
+with a random forest. The Ridge-forecast BVRP is negatively related to returns
+at all six horizons, in the direction expected by the literature, but no horizon
+is significant after the Holm adjustment, whether the forecast is treated as
+data or as a generated regressor.
+In the form in which the random forest forecasts realized volatility and
+subtracts implied volatility, it forecasts the premium worse than the historical
+mean, a result sensitive to the set of variables, and the BVRP it forecasts is
+unrelated to returns. No trading rule outperforms buy-and-hold robustly: the
+direction that leads in Sharpe ratio changes across neighboring quantiles and
+volatility regimes. With few independent observations, the lack of rejection
 is absence of evidence, not evidence of absence of predictability.
 
 \vspace{0.5cm}
