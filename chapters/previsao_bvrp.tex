@@ -11,7 +11,7 @@ e~\ref{chap:retornos_nao_linear}.
 
 Na janela expansiva, os cinco modelos têm erro quadrático fora da amostra
 menor que o da média histórica; o Ridge, com o menor erro, reduz o da média em
-22\%. O teste de \citet{clark2007approximately} rejeita a 5\%, para os cinco, a
+22,5\%. O teste de \citet{clark2007approximately} rejeita a 5\%, para os cinco, a
 hipótese de que as variáveis não acrescentam informação à média. A
 previsibilidade, porém, é modesta: o \textit{model confidence set} (MCS) de
 \citet{hansen2011model} não separa os cinco modelos entre si nem da média
@@ -42,16 +42,22 @@ janela móvel, de 730 observações, serve de teste de robustez.
 \section{Variáveis explicativas}
 \label{sec:prev-variaveis}
 
-A Tabela~\ref{tab:prev-dicionario} lista as 17 variáveis explicativas.
+A Tabela~\ref{tab:prev-dicionario} lista as 15 variáveis explicativas, as mesmas nos modelos
+lineares e nas árvores.
 
 O tratamento das volatilidades segue os testes de raiz unitária: elas
 entram em nível, mesmo quando o teste ADF fica na fronteira, como na
 volatilidade histórica de 90 dias ($p = 0{,}19$) e na IV ($p = 0{,}08$): em
 janelas móveis longas, observações vizinhas compartilham quase todos os
 retornos (89 de 90 dias), o que gera mecanicamente persistência e reduz o poder do
-teste. Como $\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$,
-os modelos lineares excluem a volatilidade histórica de 30 dias; as árvores
-usam as 17 variáveis.
+teste. O HBVRP, sua variação diária e a variação de cinco dias da IV ficam fora
+das variáveis explicativas. Com a VH de 30 dias e a IV no modelo,
+$\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$ é a diferença de duas
+delas, e sua variação diária é a da VH de 30 dias menos a da IV; a variação de
+cinco dias da IV também fica fora; a de um dia e os desvios das médias móveis
+já descrevem a IV recente. As três continuam no arquivo de
+dados, e o HBVRP segue como modelo de referência
+(Seção~\ref{sec:prev-resultados}).
 
 \input{tables/previsao_bvrp/tab_dicionario}
 
@@ -78,16 +84,15 @@ No Ridge e no LASSO, a penalidade escolhida fica sempre no interior da grade. O
 LASSO zera todos os coeficientes em 12 das 33 origens; nelas, prevê
 exatamente a média histórica do treino. As árvores ficam no extremo de menor
 capacidade: a floresta usa árvores de profundidade 1 em todas as origens, e o
-XGBoost usa a menor taxa de aprendizado em todas, profundidade 1 em 28 e o
-menor número de árvores em 22. Isso não decorre da grade. Restringir a
+XGBoost usa a menor taxa de aprendizado em todas, profundidade 1 em 29 e o
+menor número de árvores em 23. Isso não decorre da grade. Restringir a
 profundidade a pelo menos 3 (Apêndice~\ref{app:profundidade}) leva a validação
 cruzada à menor profundidade permitida em quase todas as origens (3 na
-floresta, em 58 de 66) e eleva o $R^2$ dentro da amostra de 0,16--0,27 para
-0,29--0,41, mas o $R^2_{\text{fora}}$ muda pouco, entre $-0{,}012$ e
-$+0{,}011$, e o Diebold--Mariano não distingue as duas versões
-($p \ge 0{,}53$). Os dados não sustentam árvores mais flexíveis, o que é
+floresta, em 60 de 66) e eleva o $R^2$ dentro da amostra de 0,15--0,28 para
+0,30--0,41, mas o $R^2_{\text{fora}}$ cai, de 0,010 a 0,027, e o
+Diebold--Mariano não distingue as duas versões ($p \ge 0{,}14$). Os dados não sustentam árvores mais flexíveis, o que é
 coerente com a falta de previsibilidade que os resultados indicam. O
-desvio-padrão das previsões fora da amostra é de 2,3 p.p. na floresta e de 2,0
+desvio-padrão das previsões fora da amostra é de 2,2 p.p. na floresta e de 1,9
 no XGBoost, contra 4,5 no Ridge.
 
 \input{tables/previsao_bvrp/tab_hiperparametros}
@@ -98,8 +103,8 @@ no XGBoost, contra 4,5 no Ridge.
 
 A Tabela~\ref{tab:prev-resultados} resume o desempenho; a
 Seção~\ref{sec:met-avaliacao} define as métricas e os testes. Na janela
-expansiva, todos os modelos têm $R^2_{\text{fora}}$ positivo: 0,223 no Ridge,
-0,143 na floresta aleatória, 0,123 no LASSO, 0,100 no XGBoost e 0,097 no MQO.
+expansiva, todos os modelos têm $R^2_{\text{fora}}$ positivo: 0,225 no Ridge,
+0,153 na floresta aleatória, 0,122 no LASSO, 0,111 no XGBoost e 0,082 no MQO.
 As duas referências ingênuas erram mais que a média histórica: o HBVRP tem
 $R^2_{\text{fora}} = -0{,}51$, e o prêmio realizado defasado, $-1{,}00$. O
 prêmio dos 30 dias anteriores, sozinho, informa pouco sobre o dos 30 dias
@@ -108,11 +113,12 @@ seguintes.
 \input{tables/previsao_bvrp/tab_resultados}
 
 O teste de Clark--West contra a média histórica rejeita a igualdade a 5\% para
-os cinco modelos: Ridge ($p = 0{,}0005$), MQO ($0{,}0007$), floresta
-($0{,}0008$), XGBoost ($0{,}003$) e LASSO ($0{,}016$). O MCS, com nível de
-10\%, exclui as duas referências ingênuas ($p < 0{,}001$) e mantém no conjunto
+os cinco modelos: Ridge ($p = 0{,}0002$), floresta ($0{,}0006$), MQO
+($0{,}0008$), XGBoost ($0{,}002$) e LASSO ($0{,}022$). O MCS, com nível de
+10\%, exclui as duas referências ingênuas (HBVRP, $p = 0{,}001$; prêmio
+realizado defasado, $p < 0{,}001$) e mantém no conjunto
 os cinco modelos e a média histórica. O Ridge, de menor erro, é o último a
-sobrar; a média histórica tem o menor valor-$p$ entre os seis, 0,18.
+sobrar; a média histórica tem o menor valor-$p$ entre os seis, 0,20.
 
 Os dois procedimentos respondem a perguntas diferentes. O Clark--West compara
 cada modelo com a média histórica, em que ele está aninhado, e desconta, sob a
@@ -120,41 +126,43 @@ hipótese nula, o ruído que a estimação de parâmetros desnecessários acresc
 ao modelo maior: testa se as variáveis contêm informação sobre o prêmio. O MCS
 compara a precisão das previsões obtidas, com o erro de estimação incluído. Por
 isso o Clark--West pode rejeitar mesmo com $R^2_{\text{fora}}$ negativo, como no
-MQO da janela móvel ($R^2_{\text{fora}} = -0{,}037$, $p = 0{,}004$). As
+MQO da janela móvel ($R^2_{\text{fora}} = -0{,}045$, $p = 0{,}004$). As
 variáveis contêm informação sobre o RBVRP, mas o ganho de precisão sobre a média
 histórica não é estatisticamente distinguível com esta amostra: as 987
 previsões têm alvos de 30 dias sobrepostos e equivalem a cerca de 33
 observações independentes, o que limita o poder dos dois procedimentos.
 
 A permanência da média histórica no conjunto está no limite. Com a estatística
-$T_{\max}$, seu valor-$p$ é de 0,25, 0,18 e 0,094 com blocos de 30, 60 e 90
-dias; com a estatística $T_R$, de 0,17, 0,107 e 0,056. A 10\%, ela permanece
-em quatro das seis combinações e sai nas duas com blocos de 90 dias; com a
-$T_R$, o MQO também sai com blocos de 30 e 90 dias (0,087 e 0,078). A 25\%, a
+$T_{\max}$, seu valor-$p$ é de 0,26, 0,20 e 0,104 com blocos de 30, 60 e 90
+dias; com a estatística $T_R$, de 0,15, 0,100 e 0,031. A 10\%, ela permanece
+em cinco das seis combinações e sai só com a $T_R$ e blocos de 90 dias; os
+cinco modelos permanecem em todas. A 25\%, a
 média só permanece com a $T_{\max}$ e blocos de 30 dias, e, com a $T_R$, só o
 Ridge fica no conjunto. As referências ingênuas ficam fora em todas as
 combinações.
 
-Na janela móvel, os $R^2_{\text{fora}}$ são menores (0,095 no Ridge; $-0{,}037$
-no MQO). O Clark--West rejeita a 5\% para todos os modelos menos o LASSO
-($p = 0{,}061$), e o MCS mantém os cinco modelos e a média histórica no
-conjunto em todas as combinações de bloco, estatística e nível. Descartar as
+Na janela móvel, os $R^2_{\text{fora}}$ são menores, e o maior é o da
+floresta aleatória (0,096, contra 0,090 do Ridge; $-0{,}045$ no MQO). O
+Clark--West rejeita a 5\% para todos os modelos menos o LASSO
+($p = 0{,}058$), e o MCS mantém os cinco modelos e a média histórica no
+conjunto em todas as combinações de bloco, estatística e nível; a floresta é
+a última a sobrar. Descartar as
 observações mais antigas piora a previsão, o que favorece a janela expansiva.
 
 As duas previsões médias da Tabela~\ref{tab:prev-resultados}, a média do Ridge
-e da floresta e a média dos cinco métodos, não superam o Ridge. Na janela
-expansiva, têm $R^2_{\text{fora}}$ de 0,196 e 0,186, contra 0,223 do Ridge, e o
-Diebold--Mariano não as distingue dele ($p \ge 0{,}19$), embora as distinga da
-média histórica ($p = 0{,}025$ e $0{,}031$). Na janela móvel, têm 0,098 e
-0,092, contra 0,095, e o Diebold--Mariano não as distingue nem do Ridge
-($p \ge 0{,}91$) nem da média histórica ($p = 0{,}14$ e $0{,}15$).
+e da floresta e a média dos cinco métodos, não superam o Ridge na janela
+expansiva: têm $R^2_{\text{fora}}$ de 0,202 e 0,190, contra 0,225 do Ridge, e o
+Diebold--Mariano não as distingue dele ($p \ge 0{,}17$), embora as distinga da
+média histórica ($p = 0{,}024$ e $0{,}029$). Na janela móvel, têm 0,104 e
+0,094, acima dos 0,090 do Ridge, mas o Diebold--Mariano não as distingue nem
+dele ($p \ge 0{,}55$) nem da média histórica ($p = 0{,}12$ e $0{,}14$).
 
 A Figura~\ref{fig:prev-previsoes} mostra o RBVRP e as previsões do Ridge, da
 floresta e das duas referências ingênuas. As previsões dos modelos ficam
 próximas da média e não acompanham os picos. Fora da amostra, o RBVRP tem média
 de $-5{,}3$ p.p. e é positivo em 290 das 987 datas (29\%); nessas datas, a
-previsão média é negativa em todos os modelos, de $-2{,}3$ p.p. no MQO a
-$-8{,}7$ p.p. no LASSO ($-5{,}1$ p.p. no Ridge). Nenhum modelo antecipa os
+previsão média é negativa em todos os modelos, de $-2{,}5$ p.p. no MQO a
+$-8{,}7$ p.p. no LASSO ($-4{,}5$ p.p. no Ridge). Nenhum modelo antecipa os
 episódios de prêmio positivo, como o de janeiro de 2026, em que o RBVRP chega a
 46 p.p. As previsões encolhem para a média porque a previsibilidade é baixa.
 
@@ -179,24 +187,27 @@ das previsões vem do Clark--West e do MCS.
 \section{Regularização em baixa dimensão}
 \label{sec:prev-regularizacao}
 
-Com 16 variáveis e de 760 a 1.720 observações de treino, o problema tem baixa
+Com 15 variáveis e de 760 a 1.720 observações de treino, o problema tem baixa
 dimensão, e a motivação usual da regularização --- muitas variáveis em relação
 ao número de observações --- não se aplica. Ainda assim, o Ridge supera o MQO
-($R^2_{\text{fora}}$ de 0,223 contra 0,097; Diebold--Mariano entre os dois,
-$p = 0{,}017$). A explicação está nas variáveis construídas. As volatilidades
-históricas de janelas diferentes compartilham retornos; o HBVRP, sua variação e
-o prêmio realizado defasado são combinações da volatilidade histórica e da IV.
-Com regressores tão relacionados, os coeficientes do MQO têm variância alta: o
-$R^2$ dentro da amostra do MQO (0,29) é três vezes o de fora (0,10). O Ridge
+($R^2_{\text{fora}}$ de 0,225 contra 0,082; Diebold--Mariano entre os dois,
+$p = 0{,}023$). A explicação está na colinearidade das variáveis construídas.
+As volatilidades históricas de 1 a 90 dias usam janelas aninhadas, que
+terminam em $t$ e compartilham os retornos mais recentes, e o prêmio realizado
+defasado é a VH de 30 dias menos a IV de 30 dias antes. Na amostra de
+modelagem, o fator de inflação da variância da VH de 30 dias é 32, e o da IV,
+18. Com regressores tão
+relacionados, os coeficientes do MQO têm variância alta: o $R^2$ dentro da
+amostra do MQO (0,29) é cerca de 3,6 vezes o de fora (0,08). O Ridge
 encolhe os coeficientes e, com eles, a previsão em direção à média histórica,
 trocando viés por variância \citep{hastie2009elements}. Com sinal fraco, essa
 troca compensa.
 
-O LASSO fica aquém do Ridge ($R^2_{\text{fora}}$ de 0,123 contra 0,223): com
+O LASSO fica aquém do Ridge ($R^2_{\text{fora}}$ de 0,122 contra 0,225): com
 variáveis muito correlacionadas, ele tende a manter uma e zerar as demais, e
 aqui zera todos os coeficientes em 12 das 33 origens, reproduzindo a média
 histórica. Suas previsões diferem das do MQO em até 25,4 p.p., com
-correlação de apenas 0,34. A regularização ajuda, portanto, não por selecionar
+correlação de apenas 0,47. A regularização ajuda, portanto, não por selecionar
 variáveis, mas por encolher a previsão para a média quando a informação das
 variáveis é pouca.
 
@@ -208,21 +219,21 @@ A distribuição da volatilidade histórica de 30 dias é bimodal, e o corte de
 $37{,}3\%$ a.a., estimado só na primeira janela, separa um regime de baixa e
 um de alta volatilidade (Seção~\ref{sec:dados-regimes}). Se a relação entre as
 variáveis e o prêmio muda entre os regimes, um modelo linear único é mal
-especificado. Para testar essa hipótese, estimamos o MQO com as 16
-variáveis, a variável indicadora do regime de alta volatilidade, $D_t$, e as 16
+especificado. Para testar essa hipótese, estimamos o MQO com as 15
+variáveis, a variável indicadora do regime de alta volatilidade, $D_t$, e as 15
 interações $D_t X_t$, na amostra de modelagem inteira, com erro-padrão HAC de
 31 defasagens. A Tabela~\ref{tab:prev-regime} reporta os resultados. As
-interações são conjuntamente muito significantes: $\chi^2(16) = 94{,}9$, com
-$p = 3 \times 10^{-13}$, e o mesmo vale com o corte reestimado em janela
-expansiva ($\chi^2(16) = 85{,}6$). Dentro da amostra, há evidência de não
+interações são conjuntamente muito significantes: $\chi^2(15) = 80{,}9$, com
+$p = 5 \times 10^{-11}$, e o mesmo vale com o corte reestimado em janela
+expansiva ($\chi^2(15) = 85{,}1$). Dentro da amostra, há evidência de não
 linearidade.
 
 \input{tables/previsao_bvrp/tab_regime}
 
 Essa evidência não se converte em previsão melhor. Com as interações, o
-$R^2_{\text{fora}}$ do Ridge passa de 0,223 para 0,229, diferença que o
-Diebold--Mariano não distingue de zero ($p = 0{,}81$); o do MQO, com 33
-regressores, cai de 0,097 para $-0{,}174$. Os resultados são os mesmos com o
+$R^2_{\text{fora}}$ do Ridge passa de 0,225 para 0,224, diferença que o
+Diebold--Mariano não distingue de zero ($p = 0{,}95$); o do MQO, com 31
+regressores, cai de 0,082 para $-0{,}147$. Os resultados são os mesmos com o
 corte expansivo.
 
 As árvores dispensam o corte fixado de antemão, mas não generalizam o modelo
@@ -233,8 +244,10 @@ a variável e o ponto de corte que mais reduzem o erro, e as volatilidades
 entram em nível, de modo que ela pode encontrar sozinha o corte entre os
 regimes, ou outro qualquer. Mesmo assim, a
 validação cruzada escolhe quase sempre árvores de um único corte
-(Seção~\ref{sec:prev-modelos}), que não combinam variáveis, e as duas
-famílias de árvores ficam abaixo do Ridge fora da amostra. A não linearidade
+(Seção~\ref{sec:prev-modelos}), que não combinam variáveis. Na janela
+expansiva, as duas famílias de árvores ficam abaixo do Ridge fora da amostra;
+na móvel, a floresta fica à frente, mas o Diebold--Mariano não a distingue do
+Ridge ($p = 0{,}91$). A não linearidade
 existe dentro da amostra, mas é fraca demais para melhorar a previsão do RBVRP.
 O Capítulo~\ref{chap:retornos_nao_linear} volta às árvores para a relação entre
 o BVRP previsto e os retornos.
@@ -249,7 +262,8 @@ histórica, e o Clark--West rejeita a 5\% para todos na janela expansiva. A
 previsibilidade é modesta: o MCS exclui as referências ingênuas, mas não separa
 os modelos da média histórica, e as previsões ficam próximas dela. Na janela
 expansiva, o Ridge tem o menor erro, por encolher a previsão quando o sinal é
-fraco. Os capítulos
+fraco; na móvel, a floresta aleatória fica à frente, sem diferença
+estatisticamente distinguível (Diebold--Mariano, $p = 0{,}91$). Os capítulos
 seguintes usam duas previsões que estão no conjunto, a do Ridge e a da
 floresta aleatória, como fator único na análise complementar dos
 Capítulos~\ref{chap:retornos_linear} e~\ref{chap:retornos_nao_linear}. A não linearidade encontrada dentro da

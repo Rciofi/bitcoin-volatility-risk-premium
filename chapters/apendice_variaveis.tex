@@ -48,8 +48,9 @@ de 30 dias aparece nas duas posições:
           $t+30$, conhecida só em $t+30$ (coluna \texttt{rv\_30d\_fut}). Por
           construção, a RV de $t$ é a VH de $t+30$.
 \end{itemize}
-As janelas de 1, 5, 60 e 90 dias entram só como variáveis explicativas,
-sempre retrospectivas (\texttt{vh\_1d}, \texttt{vh\_5d}, \texttt{vh\_60d} e \texttt{vh\_90d}).
+As janelas de 1, 5, 10, 60 e 90 dias entram só como variáveis explicativas,
+sempre retrospectivas (\texttt{vh\_1d}, \texttt{vh\_5d}, \texttt{vh\_10d},
+\texttt{vh\_60d} e \texttt{vh\_90d}).
 
 \section{Volatilidade implícita}
 
@@ -84,19 +85,23 @@ $\text{RBVRP}_{t-30}$ & $\text{VH}_{t-29:t} - \text{IV}_{t-30}$ & \texttt{bvrp\_
 
 O RBVRP é a variável-alvo do Capítulo~\ref{chap:previsao_bvrp} (no arquivo da
 amostra de modelagem, coluna \texttt{alvo\_bvrp\_30d\_fut}). O HBVRP supõe um
-passeio aleatório sem deriva para a volatilidade e entra como
-variável explicativa. O prêmio realizado defasado é o RBVRP de $t-30$, que se
+passeio aleatório sem deriva para a volatilidade; não entra como variável
+explicativa e serve de modelo de referência no
+Capítulo~\ref{chap:previsao_bvrp}. O prêmio realizado defasado é o RBVRP de $t-30$, que se
 realiza em $t$; ele é igual ao HBVRP mais a variação da IV em 30 dias,
 $\text{IV}_t - \text{IV}_{t-30}$.
 
 \section{Variáveis explicativas}
 
-As 17 variáveis explicativas do Capítulo~\ref{chap:previsao_bvrp} estão no
+As 15 variáveis explicativas do Capítulo~\ref{chap:previsao_bvrp} estão no
 dicionário da Tabela~\ref{tab:prev-dicionario}, com fórmula, janela e
 tratamento. Todas são funções dos preços e do DVOL até $t$, calculadas por
 uma única função do script \texttt{code/build\_ml\_dataset\_T4.py}. O teste
 \texttt{code/test\_T4\_vazamento.py} corta os dados brutos em datas sorteadas,
 recalcula as variáveis e confere que nenhuma usa informação posterior a $t$.
+O arquivo de dados também guarda três colunas que ficaram fora do modelo: o
+HBVRP (\texttt{vrp\_30d}), sua variação diária (\texttt{d\_vrp\_1d}) e a
+variação de cinco dias da IV (\texttt{d\_iv\_5d}).
 
 \section{Regimes de volatilidade}
 

@@ -290,7 +290,7 @@ $0{,}115$; valor-$p$ de $0{,}32$), o $R^2$ é de $0{,}007$ e a correlação, de
 $0{,}08$, e a nuvem de pontos dispersa-se amplamente em torno de uma reta quase
 horizontal. Essa ausência de relação linear na análise exploratória antecipa,
 de forma preliminar, o resultado central do Capítulo~\ref{chap:retornos_linear}:
-não encontramos evidência, em nenhum horizonte, de que as 16 variáveis
+não encontramos evidência, em nenhum horizonte, de que as 15 variáveis
 disponíveis em $t$ prevejam, em conjunto, o log-retorno, e o BVRP previsto pelo Ridge tem só evidência fraca e
 frágil, no horizonte de um dia. A dispersão
 elevada indica que, se o prêmio de risco de volatilidade carrega conteúdo
@@ -337,19 +337,20 @@ simplificação. Na amostra completa, a correlação entre o HBVRP e o RBVRP na
 mesma data é de $-0{,}02$: o HBVRP aproxima mal a realização do prêmio, o que
 motiva prevê-lo com um conjunto mais amplo de variáveis.
 
-As 17 variáveis explicativas, todas conhecidas em $t$, formam quatro grupos:
-(i) a volatilidade histórica de 1, 5, 30, 60 e 90 dias, em que as três
-primeiras seguem a estrutura diária, semanal e mensal do modelo HAR de
-\citet{corsi2009har}; (ii) a volatilidade implícita de 30 dias, suas variações
-em 1 e 5 dias e seus desvios em relação às médias móveis de 5 e 30 dias;
-(iii) o log-retorno diário, os log-retornos acumulados de 5 e 30 dias e o log
-do preço relativo à sua média móvel de 30 dias; e (iv) o HBVRP, sua variação
-diária e o prêmio realizado defasado,
+As 15 variáveis explicativas, todas conhecidas em $t$, formam quatro grupos:
+(i) a volatilidade histórica de 1, 5, 10, 30, 60 e 90 dias, em que as janelas
+de 1, 5 e 30 dias seguem a estrutura diária, semanal e mensal do modelo HAR de
+\citet{corsi2009har}; (ii) a volatilidade implícita de 30 dias, sua variação
+diária e seus desvios em relação às médias móveis de 5 e 30 dias; (iii) o
+log-retorno diário, os log-retornos acumulados de 5 e 30 dias e o log do preço
+relativo à sua média móvel de 30 dias; e (iv) o prêmio realizado defasado,
 $\text{VH}_{t-29:t} - \text{IV}_{t-30}$, isto é, o $\text{RBVRP}_{t-30}$, que
 se realiza em $t$ (a RV de $t-30$ é a VH de $t$). O preço e as médias móveis
 da IV nunca entram sozinhos em nível: o preço entra só por log-retornos e pelo
 log da razão com a sua média móvel, e as médias móveis da IV, só pelo desvio
-da IV em relação a elas. As volatilidades, persistentes, entram em nível. Como
-$\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$ por construção, os modelos lineares excluem a VH de 30 dias para
-evitar colinearidade perfeita. O Capítulo~\ref{chap:previsao_bvrp} traz o dicionário
+da IV em relação a elas. As volatilidades, persistentes, entram em nível. O
+HBVRP não está entre as variáveis explicativas: com a VH de 30 dias e a IV no
+modelo, ele seria a diferença de duas delas, e fica como modelo de referência
+no Capítulo~\ref{chap:previsao_bvrp}. Os modelos lineares e as árvores usam as
+mesmas 15 variáveis. O Capítulo~\ref{chap:previsao_bvrp} traz o dicionário
 completo das variáveis.

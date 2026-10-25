@@ -104,7 +104,7 @@ explicativas,
 \text{RBVRP}_t = f(X_t) + u_t,
 \label{eq:met-previsao-bvrp}
 \end{equation}
-em que $X_t$ reúne as 17 variáveis da Seção~\ref{sec:dados-variaveis}. No
+em que $X_t$ reúne as 15 variáveis da Seção~\ref{sec:dados-variaveis}. No
 modelo linear, $f(X_t) = X_t'\gamma$, estimado por MQO, Ridge ou LASSO; nos
 modelos em árvore, $f$ é estimada por floresta aleatória ou por XGBoost.
 Como $\mathbb{E}(\text{RBVRP}_t \mid I_t) = \text{BVRP}_t$, a previsão
@@ -121,12 +121,11 @@ R^{\log}_{t,h} = \alpha_h + X_t'\beta_h + \varepsilon_{t+h},
 \label{eq:met-retorno-direto}
 \end{equation}
 em que $R^{\log}_{t,h}$ é o log-retorno do Bitcoin de $t$ a $t+h$
-(Seção~\ref{sec:dados-variaveis}) e $X_t$ reúne 16 das 17 variáveis
-explicativas: a volatilidade histórica de 30 dias sai porque é colinear com o
-HBVRP e a IV. O estimador é o MQO, na amostra de modelagem e nas 987 datas
+(Seção~\ref{sec:dados-variaveis}) e $X_t$ reúne as mesmas 15 variáveis
+explicativas. O estimador é o MQO, na amostra de modelagem e nas 987 datas
 fora da amostra, e a hipótese nula é $\beta_h = 0$; a análise não impõe
 restrições \textit{a priori} sobre o sinal dos coeficientes. Fora da amostra,
-o MQO, o Ridge e o LASSO preveem $R^{\log}_{t,h}$ com as 16 variáveis, nas
+o MQO, o Ridge e o LASSO preveem $R^{\log}_{t,h}$ com as 15 variáveis, nas
 origens e com o embargo da Seção~\ref{sec:met-amostras}.
 
 De forma complementar, o BVRP previsto entra como fator único,
@@ -156,7 +155,7 @@ em que $D_t = 1$ no regime de alta volatilidade (Seção~\ref{sec:met-regimes}).
 
 No Capítulo~\ref{chap:retornos_nao_linear}, uma floresta aleatória prevê o
 log-retorno diretamente, $R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h}$, com
-as 17 variáveis em nível, as mesmas origens e o embargo de $h$ dias, e é
+as 15 variáveis em nível, as mesmas origens e o embargo de $h$ dias, e é
 comparada fora da amostra com a média histórica e com os modelos lineares. A
 floresta escolhe sozinha os cortes nas volatilidades, o que substitui os
 regimes construídos à mão por um único modelo. Análises complementares usam o
@@ -180,7 +179,7 @@ erro-padrão do estimador de MQO, não no estimador. Mesmo com ela, 987 datas co
 alvos de 30 dias sobrepostos equivalem a cerca de 33 observações
 independentes, e os testes têm pouco poder.
 
-Com 16 restrições e retornos sobrepostos, a distribuição $\chi^2$ aproxima mal
+Com 15 restrições e retornos sobrepostos, a distribuição $\chi^2$ aproxima mal
 a da estatística de Wald com erro-padrão HAC, e o teste rejeita a hipótese
 nula muito acima do nível nominal nas simulações do Apêndice~\ref{app:b2}. Por
 isso, os Capítulos~\ref{chap:retornos_linear} e~\ref{chap:retornos_nao_linear}
