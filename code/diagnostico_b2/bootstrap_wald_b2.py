@@ -49,6 +49,7 @@ from scipy import stats  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "code"))
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
 from hac_utils import mqo_newey_west, sensibilidade_defasagens  # noqa: E402
 from split_utils import gerar_divisoes  # noqa: E402
@@ -65,7 +66,8 @@ COND_MAX = 1e12                  # acima disto, V̂* conta como mal condicionada
 SEMENTE = 20261020
 N_PEDACOS = 32                   # nº fixo de pedaços paralelos: resultado não depende do nº de núcleos
 ALFAS = (0.10, 0.05, 0.01)
-PASSO1 = os.path.join(ROOT, "outputs", "diagnostico_b2", "20261020_200636")
+PASSO1 = os.environ.get("BVRP_PASSO1") or (os.path.join(ROOT, "outputs", "diagnostico_b2", "20261020_200636")
+                                           if LEGADO else None)   # sem fallback fora do legado (ver main)
 MODELOS_CORR = ["Ridge", "floresta_aleatoria", "Ridge_rv_menos_iv", "floresta_rv_menos_iv"]
 NOTA_S = ("S1 e S2 geram y independente de X; portanto não reproduzem a dependência de Stambaugh "
           "(correlação entre a inovação do retorno e as inovações futuras dos previsores)")
@@ -77,7 +79,8 @@ NOTA_S = ("S1 e S2 geram y independente de X; portanto não reproduzem a depend�
 def carregar():
     df = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), parse_dates=["date"])
     df = df.sort_values("date").reset_index(drop=True)
-    feats = [c for c in df.columns if c not in ("date", P.ALVO, "vh_30d")]          # 16, como no T5
+    feats = list(FEATURES_LINEARES)                                                 # como no T5
+    assert set(feats) <= set(df.columns), feats
     vt = pd.read_csv(os.path.join(ROOT, "data", "vrp_with_targets.csv"), parse_dates=["date"])
     df = df.merge(vt[["date", "ret_fut_30d"]], on="date", how="left")
     assert df.ret_fut_30d.notna().all()
@@ -217,6 +220,9 @@ def _pedaco_corr(E, u, y, Z, bloco, reps, semente):
 
 # ---------------------------------------------------------------------------
 def main():
+    if PASSO1 is None:
+        raise SystemExit("BVRP_PASSO1 não definido: no modo novo, aponte para a pasta do passo 1 refeito "
+                         "(não há fallback para 20261020_200636; ele vale só com BVRP_LEGADO=1).")
     warnings.filterwarnings("ignore")
     t_ini = time.perf_counter()
     tempos = {}
@@ -233,18 +239,23 @@ def main():
     res31 = mqo_newey_west(df.R_log, df[feats], h=H)
     res61 = sensibilidade_defasagens(df.R_log, df[feats], lags=[61])[61]
     for L, res, wn in ((31, res31, W_np[0]), (61, res61, W_np[1])):
-        ws = float(np.squeeze(res.wald_test(np.eye(17)[1:], use_f=False, scalar=True).statistic))
+        ws = float(np.squeeze(res.wald_test(np.eye(len(feats) + 1)[1:], use_f=False, scalar=True).statistic))
         conf.append({"item": f"q16 completa, R_log, L = {L}: W numpy × hac_utils", "numpy": wn, "referencia": ws,
                      "bate": abs(wn - ws) <= 1e-8 * max(1, ws)})
-    p31 = float(stats.chi2.sf(W_np[0], 16))
-    conf.append({"item": "q16 completa, L = 31: W arredondado = 20,01", "numpy": W_np[0], "referencia": 20.01,
-                 "bate": round(W_np[0], 2) == 20.01})
-    conf.append({"item": "q16 completa, L = 31: p χ² arredondado = 0,220", "numpy": p31, "referencia": 0.220,
-                 "bate": round(p31, 3) == 0.220})
     W1, _, _ = hac_wald(d987.R_simples.to_numpy(), Z1, [31])
     p1 = float(stats.chi2.sf(W1[0], 1))
-    conf.append({"item": "q1 Ridge, R_simples, L = 31: p = p HAC do T10 (0,0909109)", "numpy": p1,
-                 "referencia": 0.0909109, "bate": abs(p1 - 0.0909109) < 1e-6})
+    if LEGADO:                          # números publicados com a lista anterior
+        p31 = float(stats.chi2.sf(W_np[0], 16))
+        conf.append({"item": "q16 completa, L = 31: W arredondado = 20,01", "numpy": W_np[0], "referencia": 20.01,
+                     "bate": round(W_np[0], 2) == 20.01})
+        conf.append({"item": "q16 completa, L = 31: p χ² arredondado = 0,220", "numpy": p31, "referencia": 0.220,
+                     "bate": round(p31, 3) == 0.220})
+        conf.append({"item": "q1 Ridge, R_simples, L = 31: p = p HAC do T10 (0,0909109)", "numpy": p1,
+                     "referencia": 0.0909109, "bate": abs(p1 - 0.0909109) < 1e-6})
+    else:                               # lista nova: o mesmo p pelo hac_utils
+        ref = float(mqo_newey_west(d987.R_simples, ridge.rename("bvrp_previsto"), h=H).pvalues["bvrp_previsto"])
+        conf.append({"item": "q1 Ridge, R_simples, L = 31: p numpy = p hac_utils", "numpy": p1,
+                     "referencia": ref, "bate": abs(p1 - ref) <= 1e-8})
     conf = pd.DataFrame(conf)
     print("=== Conferência do HAC ===\n" + conf.to_string(index=False, float_format=lambda v: f"{v:.10g}"))
     if not conf.bate.all():

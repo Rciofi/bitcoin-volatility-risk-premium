@@ -3,7 +3,7 @@ publicar_cap5.py — tabelas e figura do Cap. 5 (previsão do RBVRP), sem reesti
 
 Lê as saídas do T4, do T5 e do T9 e grava, na notação do B1 da Rodada 3
 (RBVRP, HBVRP; RV futura, VH passada):
-  tables/previsao_bvrp/tab_dicionario.tex       dicionário das 17 variáveis (T4)
+  tables/previsao_bvrp/tab_dicionario.tex       dicionário das 15 variáveis dos modelos (T4)
   tables/previsao_bvrp/tab_hiperparametros.tex  grades e escolhas da validação cruzada (T5/T7)
   tables/previsao_bvrp/tab_resultados.tex       desempenho fora da amostra (T5)
   tables/previsao_bvrp/tab_regime.tex           interações com o regime (T9)
@@ -35,6 +35,7 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES  # noqa: E402
 import mcs_utils  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,22 +58,19 @@ ROTULOS_FIG = {"Ridge": "Ridge", "floresta_aleatoria": "Floresta aleatória",
 DICIONARIO = [
     ("Volatilidade histórica", "vh_1d", r"$\text{VH}_{t:t}$", r"$\sqrt{365}\,|r_t|$"),
     ("", "vh_5d", r"$\text{VH}_{t-4:t}$", r"$\sqrt{(365/5)\sum_{j=0}^{4} r_{t-j}^2}$"),
+    ("", "vh_10d", r"$\text{VH}_{t-9:t}$", "idem, 10 dias"),
     ("", "vh_30d", r"$\text{VH}_{t-29:t}$", r"$\sqrt{(365/30)\sum_{j=0}^{29} r_{t-j}^2}$"),
     ("", "vh_60d", r"$\text{VH}_{t-59:t}$", "idem, 60 dias"),
     ("", "vh_90d", r"$\text{VH}_{t-89:t}$", "idem, 90 dias"),
     ("Volatilidade implícita", "iv_30d", r"$\text{IV}_t$", "DVOL no fim de $t$"),
     ("", "d_iv_1d", r"$\Delta_1\text{IV}_t$", r"$\text{IV}_t - \text{IV}_{t-1}$"),
-    ("", "d_iv_5d", r"$\Delta_5\text{IV}_t$", r"$\text{IV}_t - \text{IV}_{t-5}$"),
     ("", "iv_menos_ma5d", r"$\text{IV}_t - \overline{\text{IV}}_{t-4:t}$", "desvio da média móvel de 5 dias"),
     ("", "iv_menos_ma30d", r"$\text{IV}_t - \overline{\text{IV}}_{t-29:t}$", "desvio da média móvel de 30 dias"),
     ("Preço", "ret_1d", r"$r_t$", r"$\ln(P_t/P_{t-1})$"),
     ("", "ret_acum_5d", r"$r_{t-4:t}$", r"$\sum_{j=0}^{4} r_{t-j}$"),
     ("", "ret_acum_30d", r"$r_{t-29:t}$", r"$\sum_{j=0}^{29} r_{t-j}$"),
     ("", "log_close_ma30d", r"$\ln(P_t/\overline{P}_{t-29:t})$", "log do preço relativo à média móvel de 30 dias"),
-    ("Prêmio", "vrp_30d", r"$\text{HBVRP}_t$", r"$\text{VH}_{t-29:t} - \text{IV}_t$"),
-    ("", "d_vrp_1d", r"$\Delta_1\text{HBVRP}_t$",
-     r"$\text{HBVRP}_t - \text{HBVRP}_{t-1}$"),
-    ("", "bvrp_realizado_defasado", r"$\text{RBVRP}_{t-30}$", r"$\text{VH}_{t-29:t} - \text{IV}_{t-30}$"),
+    ("Prêmio", "bvrp_realizado_defasado", r"$\text{RBVRP}_{t-30}$", r"$\text{VH}_{t-29:t} - \text{IV}_{t-30}$"),
 ]
 TRATAMENTO = {"nível": "nível", "nível (longa memória)": "nível", "diferença": "diferença",
               "desvio da média móvel (média em nível é I(1))": "desvio da média móvel",
@@ -203,15 +201,16 @@ def main():
             linhas.append(rf"\multicolumn{{5}}{{l}}{{\textit{{{grupo}}}}} \\")
         linhas.append(rf"{simb} & {defin} & \texttt{{{cod.replace('_', chr(92) + '_')}}} & "
                       rf"{fmt_p(r.adf_p)} & {TRATAMENTO[r.transformacao]} \\")
-    conferir(len(DICIONARIO) == 17 and set(c for _, c, _, _ in DICIONARIO) == set(dic.index) - {ALVO},
-             "dicionário com as 17 variáveis do T4")
+    conferir(set(FEATURES_ARVORES) == set(FEATURES_LINEARES), "árvores e lineares com as mesmas variáveis")
+    conferir(len(DICIONARIO) == len(FEATURES_ARVORES) and set(c for _, c, _, _ in DICIONARIO) == set(FEATURES_ARVORES)
+             and set(FEATURES_ARVORES) <= set(dic.index),
+             f"dicionário com as {len(FEATURES_ARVORES)} variáveis dos modelos")
     nota = (r"$r_t$ é o log-retorno diário e $P_t$, o preço de fechamento. Volatilidades em \% a.a. "
             r"Valor-$p$ do teste ADF na amostra de modelagem ($N = 1.776$). O preço e as médias móveis da IV "
             r"nunca entram sozinhos em nível: o preço entra por log-retornos e pelo log da razão com a sua média "
             r"móvel, e as médias móveis da IV, pelo desvio da IV em relação a elas. As volatilidades "
             r"entram em nível, inclusive $\text{VH}_{t-89:t}$ e $\text{IV}_t$, cujo ADF fica na fronteira. "
-            r"Os modelos lineares excluem $\text{VH}_{t-29:t}$, porque "
-            r"$\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$.")
+            r"Os modelos lineares e as árvores usam as mesmas variáveis.")
     with open(os.path.join(dir_tab, "tab_dicionario.tex"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tabela("Variáveis explicativas, todas conhecidas no fim do dia $t$.", "tab:prev-dicionario",
                         "lp{4.2cm}lrl", r"Símbolo & Definição & Código & ADF ($p$) & Tratamento",
@@ -317,7 +316,8 @@ def main():
     linhas = [r"\multicolumn{5}{l}{\textit{Painel A: interações dentro da amostra (MQO, $N = 1.776$)}} \\"]
     for _, r in tf.iterrows():
         corte = "fixo" if r.regime == "fixo" else "expansivo"
-        h0 = "16 interações" if r.q == 16 else "16 interações e $D_t$"
+        n = len(FEATURES_LINEARES)
+        h0 = f"{n} interações" if r.q == n else f"{n} interações e $D_t$"
         linhas.append(rf"Corte {corte} & {h0} & {fmt(r.qui2, 1)} ({int(r.q)}) & {fmt_cientifico(r.p_qui2)} & "
                       rf"{fmt(r.r2_dentro_amostra)} \\")
     linhas += [r"\addlinespace",
@@ -328,7 +328,7 @@ def main():
         linhas.append(rf"{nome} & {fmt(f.r2_oos_sem_regime_vs_media)} & {fmt(f.r2_oos_vs_media)} & "
                       rf"{fmt(x.r2_oos_vs_media)} & {fmt(f.dm_p_bilateral_vs_sem_regime, 2)} \\")
     nota = (r"$D_t = 1$ se $\text{VH}_{t-29:t} > 37{,}3\%$ a.a. (corte fixo, estimado na primeira janela); "
-            r"no corte expansivo, reestimado em cada origem. Painel A: MQO com as 16 variáveis, $D_t$ e as 16 "
+            rf"no corte expansivo, reestimado em cada origem. Painel A: MQO com as {len(FEATURES_LINEARES)} variáveis, $D_t$ e as {len(FEATURES_LINEARES)} "
             r"interações $D_t X_t$; estatística de Wald $\chi^2(q)$ com erro-padrão HAC de 31 defasagens. "
             r"Painel B: modelos com as interações, mesmas origens da Tabela~\ref{tab:prev-resultados}; DM: Diebold--Mariano bilateral "
             r"contra o mesmo modelo sem regime.")

@@ -15,7 +15,8 @@ as velas que abrem às 00:00 UTC de t; ambos são observados no fim do dia t.
 Variáveis (decisões do T4 em docs/pendencias_T1.md, seção 6):
   Volatilidade histórica, vh_kd = sqrt(365 · média(r²) em [t-k+1, t]) · 100,
   r = Δlog(close), mesma fórmula da rv_30d (vh_30d é idêntica a ela):
-    vh_1d, vh_5d, vh_30d (estrutura HAR de Corsi, 2009), vh_60d, vh_90d
+    vh_1d, vh_5d, vh_10d, vh_30d (estrutura HAR de Corsi, 2009: VH(t:t),
+    VH(t-4:t), VH(t-9:t), VH(t-29:t); #32 da Rodada 3), vh_60d, vh_90d
   Volatilidade implícita: iv_30d (nível), d_iv_1d, d_iv_5d (diferenças),
     iv_menos_ma5d, iv_menos_ma30d (IV menos sua média móvel; as médias em
     nível são I(1))
@@ -29,6 +30,20 @@ Variáveis (decisões do T4 em docs/pendencias_T1.md, seção 6):
     iv(t-30)).
   ATENÇÃO: vrp_30d = vh_30d - iv_30d exatamente; as três não podem entrar
   juntas num MQO.
+
+Variáveis dos modelos (Rodada 3, D2: #32 e #129): FEATURES_ARVORES e
+FEATURES_LINEARES, as mesmas 15 -- todas as colunas menos vrp_30d, d_vrp_1d e
+d_iv_5d. vrp_30d (HBVRP) e d_vrp_1d saem porque, com iv_30d no modelo, só
+repetem a informação de vh_30d (#32); d_iv_5d sai por parcimônia (#129: a
+informação adicional, a IV de t-5, é pequena). As três continuam no arquivo:
+vrp_30d é o modelo de referência "proxy_retrospectiva" do T5 e entra no
+Cap. 3. Sem vrp_30d, vh_30d deixa de ser colinear. bvrp_realizado_defasado
+fica no modelo e continua como referência "persistencia_viavel". Todo
+script que estima um modelo importa estas listas (nunca "todas as colunas
+menos ...").
+Modo legado (variável de ambiente BVRP_LEGADO=1): a lista anterior (v4.3),
+17 variáveis nas árvores e 16 nos lineares (sem vh_30d), sem vh_10d no
+arquivo; serve para reproduzir as execuções antigas.
 
 Variáveis de longa memória (volatilidades e iv_30d) ficam em nível, mesmo
 com o ADF na fronteira (vh_90d, iv_30d); só o que tem evidência robusta de
@@ -66,6 +81,7 @@ ALVO = "alvo_bvrp_30d_fut"
 DICIONARIO = {
     "vh_1d":           ("sqrt(365·r_t²)·100 = |r_t|·sqrt(365)·100", "[t, t]", "só r_t", "nível (longa memória)"),
     "vh_5d":           ("sqrt(365·média(r²))·100", "[t-4, t]", "retornos até t", "nível (longa memória)"),
+    "vh_10d":          ("sqrt(365·média(r²))·100", "[t-9, t]", "retornos até t", "nível (longa memória)"),
     "vh_30d":          ("sqrt(365·média(r²))·100 (= rv_30d)", "[t-29, t]", "retornos até t", "nível (longa memória)"),
     "vh_60d":          ("sqrt(365·média(r²))·100", "[t-59, t]", "retornos até t", "nível (longa memória)"),
     "vh_90d":          ("sqrt(365·média(r²))·100", "[t-89, t]", "retornos até t", "nível"),
@@ -83,7 +99,20 @@ DICIONARIO = {
     "bvrp_realizado_defasado": ("vh_30d_t - IV_{t-30} = vrp_30d_t + (IV_t - IV_{t-30})", "[t-29, t] e IV em t-30",
                                 "alvo de t-30, realizado em t: retornos até t e IV de 30 dias antes", "nível"),
 }
-FEATURES = list(DICIONARIO)
+LEGADO = os.environ.get("BVRP_LEGADO", "") == "1"   # lista anterior (v4.3): reproduz as execuções antigas
+if LEGADO:
+    del DICIONARIO["vh_10d"]
+JANELAS_VH = tuple(int(c[3:-1]) for c in DICIONARIO if c.startswith("vh_"))
+FEATURES = list(DICIONARIO)            # colunas do arquivo: 18 (17 no legado)
+FORA_DO_MODELO = ("vrp_30d", "d_vrp_1d", "d_iv_5d")
+if LEGADO:
+    FEATURES_ARVORES = list(FEATURES)                                  # 17
+    FEATURES_LINEARES = [c for c in FEATURES if c != "vh_30d"]         # 16: vrp_30d = vh_30d - iv_30d
+else:
+    FEATURES_ARVORES = [c for c in FEATURES if c not in FORA_DO_MODELO]   # 15
+    FEATURES_LINEARES = list(FEATURES_ARVORES)                           # as mesmas 15
+assert (len(FEATURES_ARVORES), len(FEATURES_LINEARES)) == ((17, 16) if LEGADO else (15, 15))
+N_MODELAGEM = 1776                      # 23/04/2021 a 03/03/2026 (D1)
 
 # Critério de transformação (docs/pendencias_T1.md, seção 6): transformar o que
 # tem evidência robusta de raiz unitária (log do preço, médias móveis da IV em
@@ -120,7 +149,7 @@ def construir_features(precos, dvol):
     p = precos.set_index("date")["close"].astype(float)
     r = np.log(p).diff()
     f = pd.DataFrame(index=p.index)
-    for k in (1, 5, 30, 60, 90):
+    for k in JANELAS_VH:
         f[f"vh_{k}d"] = np.sqrt((r ** 2).rolling(k).mean() * 365) * 100
     f["ret_1d"] = r
     f["ret_acum_5d"] = r.rolling(5).sum()
@@ -167,6 +196,7 @@ def main():
     perdidas = df[df.isna().any(axis=1)]
     df = df.dropna()
     df.index.name = "date"
+    assert len(df) == N_MODELAGEM and df.index.min() == pd.Timestamp("2021-04-23"), (len(df), df.index.min())
     colunas_fut = [c for c in df.columns if "fut" in c and c != ALVO]
     assert not colunas_fut, f"colunas prospectivas além do alvo: {colunas_fut}"
 

@@ -50,10 +50,12 @@ sys.path.insert(0, AQUI)
 import wald_utils as wu  # noqa: E402
 from hac_utils import mqo_newey_west, sensibilidade_defasagens  # noqa: E402
 from passo4_horizontes_b2 import HS, blocos, carregar, gs, ls  # noqa: E402
+from build_ml_dataset_T4 import LEGADO  # noqa: E402
 
 B = 1999
 K_MIN = 60
-PASSO4 = os.path.join(ROOT, "outputs", "diagnostico_b2", "20261021_101927_passo4")
+PASSO4 = os.environ.get("BVRP_PASSO4") or (os.path.join(ROOT, "outputs", "diagnostico_b2", "20261021_101927_passo4")
+                                           if LEGADO else None)   # sem fallback fora do legado (ver main)
 H_REG = (30, 60)
 CORTES = ("fixo", "expansivo")                      # índice = id do corte nas sementes (como no passo 4)
 R_COMP = {"b1_b2_zero": [[0, 1.0, 0], [0, 0, 1.0]], "soma_zero": [[0, 1.0, 1.0]]}
@@ -176,6 +178,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", help="pasta do passo 5 a retomar")
     args = ap.parse_args()
+    if PASSO4 is None:
+        raise SystemExit("BVRP_PASSO4 não definido: no modo novo, aponte para a pasta do passo 4 refeito "
+                         "(não há fallback para 20261021_101927_passo4; ele vale só com BVRP_LEGADO=1).")
     warnings.filterwarnings("ignore")
     t_ini = time.perf_counter()
     df, feats, r, ridge, flor = carregar()

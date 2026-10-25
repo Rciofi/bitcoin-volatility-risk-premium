@@ -1,8 +1,8 @@
 """
 interacao_regime_T9.py — interação regime × variáveis no modelo linear (T9)
 
-Modelo: alvo_bvrp_30d_fut ~ X + D + D·X, com X = as 16 variáveis lineares do
-T5 (todas menos vh_30d) e D = 1 no regime de alta volatilidade
+Modelo: alvo_bvrp_30d_fut ~ X + D + D·X, com X = FEATURES_LINEARES de
+build_ml_dataset_T4 (15; 16 no modo legado) e D = 1 no regime de alta volatilidade
 (data/regimes_T9.csv).
 
 Duas variantes do regime:
@@ -15,7 +15,7 @@ Duas variantes do regime:
 
 1. Teste F (dentro da amostra, N = 1.776): MQO com erro-padrão de
    Newey–West via hac_utils.mqo_newey_west(h = 30), isto é, maxlags = 31.
-   H0: as 16 interações são nulas (e, à parte, interações + dummy). Teste de
+   H0: as interações (uma por variável) são nulas (e, à parte, interações + dummy). Teste de
    Wald com a matriz HAC: estatística qui-quadrado (inferência pela normal,
    coerente com hac_utils) e a versão F = qui²/q.
 2. Fora da amostra: Ridge (α por validação cruzada embargada, como no T5) e
@@ -36,6 +36,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 from hac_utils import mqo_newey_west  # noqa: E402
@@ -60,8 +61,8 @@ def teste_f(df, feats, d, rotulo):
     res = mqo_newey_west(df[ALVO], X, h=H)
     nomes = list(res.params.index)
     linhas = []
-    for alvo_teste, cols in [("interações (16)", [c for c in nomes if c.startswith("int_")]),
-                             ("interações + dummy (17)", [c for c in nomes if c.startswith("int_") or c == "regime_alta"])]:
+    for alvo_teste, cols in [(f"interações ({len(feats)})", [c for c in nomes if c.startswith("int_")]),
+                             (f"interações + dummy ({len(feats) + 1})", [c for c in nomes if c.startswith("int_") or c == "regime_alta"])]:
         R = np.zeros((len(cols), len(nomes)))
         for i, c in enumerate(cols):
             R[i, nomes.index(c)] = 1.0
@@ -101,8 +102,8 @@ def main():
     df = df.merge(reg[["date", "regime_alta_fixo", "regime_alta_expansivo"]], on="date", how="left").reset_index(drop=True)
     assert df[["regime_alta_fixo", "regime_alta_expansivo"]].notna().all().all()
     cortes = pd.read_csv(os.path.join(OUT, "cortes_por_origem_T9.csv"), parse_dates=["origem"])
-    feats = [c for c in df.columns if c not in ("date", ALVO, "vh_30d", "regime_alta_fixo", "regime_alta_expansivo")]
-    assert len(feats) == 16, feats
+    feats = list(FEATURES_LINEARES)
+    assert set(feats) <= set(df.columns), feats
 
     # 1) teste F
     tf = pd.DataFrame(teste_f(df, feats, df.regime_alta_fixo.to_numpy(), "fixo") +

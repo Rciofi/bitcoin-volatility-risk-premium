@@ -70,6 +70,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(AQUI))
 sys.path.insert(0, os.path.join(ROOT, "code"))
 sys.path.insert(0, AQUI)
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 from bootstrap_wald_b2 import N_PEDACOS, SEMENTE, dividir, idx_circ, wald_bootstrap  # noqa: E402
@@ -85,7 +86,8 @@ K_MIN = 60                       # menor g usado (sensibilidade max(60, 2h)); as
 G_MAX = {"principal": 180, "menor": 120, "maior": 360}
 SUBS = {"interacao": [3], "regime_e_interacao": [2, 3], "todas": [1, 2, 3]}
 DESENHOS = {"q16_completa": 0, "q16_987": 1, "q1_ridge": 2, "q1_floresta": 3}
-PASSO1 = os.path.join(ROOT, "outputs", "diagnostico_b2", "20261020_200636")
+PASSO1 = os.environ.get("BVRP_PASSO1") or (os.path.join(ROOT, "outputs", "diagnostico_b2", "20261020_200636")
+                                           if LEGADO else None)   # sem fallback fora do legado (ver main)
 NOTA = ("rotação: H0 = y independente dos regressores; não é exata com mudança de regime de volatilidade. "
         "Bootstrap de pares centrado em β̂. Um fator: a previsão é tratada como dada")
 NOTA_REGIME = ("rotação de Freedman–Lane: resíduo do modelo restrito (sem as colunas da hipótese) rotacionado "
@@ -114,7 +116,8 @@ def blocos(h):
 def carregar():
     df = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), parse_dates=["date"])
     df = df.sort_values("date").reset_index(drop=True)
-    feats = [c for c in df.columns if c not in ("date", P.ALVO, "vh_30d")]          # 16, como no T5
+    feats = list(FEATURES_LINEARES)                                                 # como no T5
+    assert set(feats) <= set(df.columns), feats
     vt = pd.read_csv(os.path.join(ROOT, "data", "vrp_with_targets.csv"), parse_dates=["date"])
     reg = pd.read_csv(os.path.join(ROOT, "data", "regimes_T9.csv"), parse_dates=["date"])
     df = (df.merge(vt[["date"] + [f"ret_fut_{h}d" for h in HS]], on="date", how="left")
@@ -389,6 +392,9 @@ def item(nome, valor, ref, tol, relativa=False):
 
 
 def conferencia(df, feats, r, ridge, flor, d987, Zs):
+    """(i), (ii), (vi) e (vii) nos dois modos; (iii) e as referências do T10/T11 em (iv) e (v) só no legado
+    (números da lista anterior); com a lista nova, (iv) e (v) conferem o numpy contra o hac_utils e (vi) e
+    (vii), contra o passo 1 refeito (BVRP_PASSO1)."""
     conf = []
     c = r.fillna(0).cumsum()
     pos = c.index.get_indexer(df.date)
@@ -404,40 +410,53 @@ def conferencia(df, feats, r, ridge, flor, d987, Zs):
             res = {h + 1: mqo_newey_west(d[f"R_log_{h}"], d[feats], h=h),
                    2 * h + 1: sensibilidade_defasagens(d[f"R_log_{h}"], d[feats], lags=[2 * h + 1])[2 * h + 1]}
             for i, L in enumerate(ls(h)):
-                ws = float(np.squeeze(res[L].wald_test(np.eye(17)[1:], use_f=False, scalar=True).statistic))
+                ws = float(np.squeeze(res[L].wald_test(np.eye(len(feats) + 1)[1:], use_f=False, scalar=True).statistic))
                 conf.append(item(f"(ii) q16 {amostra}, h = {h}, L = {L}: W numpy × hac_utils", W[i], ws, 1e-8, True))
     y30, y30_987 = df.R_log_30.to_numpy(float), d987.R_log_30.to_numpy(float)
-    W, _ = wald(y30, Zs["q16_completa"], (31,))
-    conf.append(item("(iii) q16 completa, h = 30, L = 31: W do passo 1", W[0], 20.008077684062627, 1e-8, True))
-    W, _ = wald(y30_987, Zs["q16_987"], (31,))
-    conf.append(item("(iii) q16 987, h = 30, L = 31: W do passo 1", W[0], 33.385841144236366, 1e-8, True))
-    for nome, y, Z, ref in (("q16 completa", y30, Zs["q16_completa"], 0.42177722152690866),
-                            ("q16 987", y30_987, Zs["q16_987"], 0.19530284301606923),
-                            ("q1 Ridge R_log", y30_987, Zs["q1_ridge"], 0.2360939431396786)):
-        ZZi = np.linalg.inv(Z.T @ Z)
-        ks = np.arange(90, len(y) - 90 + 1)
-        W, _ = wald(y, Z, (31,), ZZi)
-        p, _ = p_mc(W[0], rotacoes(_rot, y, Z, ZZi, (31,), ks)[:, 0])
-        conf.append(item(f"(iii) {nome}, h = 30, g = 90: p da rotação do passo 3", p, ref, 1e-12))
-    W, Wb, _ = wald_bootstrap(y30, Zs["q16_completa"], (31, 61), 60, B, [1, 0, 60])
-    conf.append(item("(iii) q16 completa, h = 30, bloco 60: p do bootstrap do passo 2",
-                     p_mc(W[0], Wb[:, 0])[0], 0.5895, 1e-12))
-    t10 = pd.read_csv(os.path.join(ROOT, "outputs", "T10", "principal_T10.csv")).query("modelo == 'Ridge'").set_index("h")
-    t11 = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "principal_T11.csv")).query(
-        "regressor == 'floresta_rv_menos_iv'").set_index("h")
+    if LEGADO:
+        W, _ = wald(y30, Zs["q16_completa"], (31,))
+        conf.append(item("(iii) q16 completa, h = 30, L = 31: W do passo 1", W[0], 20.008077684062627, 1e-8, True))
+        W, _ = wald(y30_987, Zs["q16_987"], (31,))
+        conf.append(item("(iii) q16 987, h = 30, L = 31: W do passo 1", W[0], 33.385841144236366, 1e-8, True))
+        for nome, y, Z, ref in (("q16 completa", y30, Zs["q16_completa"], 0.42177722152690866),
+                                ("q16 987", y30_987, Zs["q16_987"], 0.19530284301606923),
+                                ("q1 Ridge R_log", y30_987, Zs["q1_ridge"], 0.2360939431396786)):
+            ZZi = np.linalg.inv(Z.T @ Z)
+            ks = np.arange(90, len(y) - 90 + 1)
+            W, _ = wald(y, Z, (31,), ZZi)
+            p, _ = p_mc(W[0], rotacoes(_rot, y, Z, ZZi, (31,), ks)[:, 0])
+            conf.append(item(f"(iii) {nome}, h = 30, g = 90: p da rotação do passo 3", p, ref, 1e-12))
+        W, Wb, _ = wald_bootstrap(y30, Zs["q16_completa"], (31, 61), 60, B, [1, 0, 60])
+        conf.append(item("(iii) q16 completa, h = 30, bloco 60: p do bootstrap do passo 2",
+                         p_mc(W[0], Wb[:, 0])[0], 0.5895, 1e-12))
+        t10 = pd.read_csv(os.path.join(ROOT, "outputs", "T10", "principal_T10.csv")).query("modelo == 'Ridge'").set_index("h")
+        t11 = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "principal_T11.csv")).query(
+            "regressor == 'floresta_rv_menos_iv'").set_index("h")
+        rg = pd.read_csv(os.path.join(ROOT, "outputs", "T10", "regime_T10.csv")).query("corte == 'fixo'").set_index("h")
     for h in HS:
-        for nome, ref in (("q1_ridge", t10.p_hac[h]), ("q1_floresta", t11.p_hac[h])):
-            W, _ = wald(d987[f"R_simples_{h}"].to_numpy(float), Zs[nome], (h + 1,))
-            conf.append(item(f"(iv) {nome}, R_simples, h = {h}: p HAC = T10/T11", float(stats.chi2.sf(W[0], 1)),
-                             float(ref), 1e-8))
-    rg = pd.read_csv(os.path.join(ROOT, "outputs", "T10", "regime_T10.csv")).query("corte == 'fixo'").set_index("h")
+        for nome in ("q1_ridge", "q1_floresta"):
+            y = d987[f"R_simples_{h}"]
+            W, _ = wald(y.to_numpy(float), Zs[nome], (h + 1,))
+            if LEGADO:
+                ref, rotulo = float((t10 if nome == "q1_ridge" else t11).p_hac[h]), "T10/T11"
+            else:
+                ref = float(mqo_newey_west(y, pd.Series(Zs[nome][:, 1], index=y.index, name="b"), h=h).pvalues["b"])
+                rotulo = "hac_utils"
+            conf.append(item(f"(iv) {nome}, R_simples, h = {h}: p HAC = {rotulo}", float(stats.chi2.sf(W[0], 1)), ref, 1e-8))
     for h in (30, 60):
         Z, _, _, _, ZZi, W, _ = regime(d987, ridge.to_numpy(float), f"R_simples_{h}", h, "fixo")
-        conf.append(item(f"(v) regime fixo, R_simples, h = {h}: p da interação = T10",
-                         float(stats.chi2.sf(W[0, 0], 1)), float(rg.p_interacao[h]), 1e-8))
-        conf.append(item(f"(v) regime fixo, R_simples, h = {h}: p do conjunto = T10",
-                         float(stats.chi2.sf(W[1, 0], 2)), float(rg.p_conjunto[h]), 1e-8))
-        Wall, _ = wald(d987[f"R_simples_{h}"].to_numpy(float), Z, ls(h), ZZi)
+        y = d987[f"R_simples_{h}"]
+        if LEGADO:
+            ref_i, ref_c, rotulo = float(rg.p_interacao[h]), float(rg.p_conjunto[h]), "T10"
+        else:
+            res = mqo_newey_west(y, pd.DataFrame({"b": Z[:, 1], "D": Z[:, 2], "DB": Z[:, 3]}, index=y.index), h=h)
+            Wj = float(np.squeeze(res.wald_test("D = 0, DB = 0", use_f=False, scalar=True).statistic))
+            ref_i, ref_c, rotulo = float(res.pvalues["DB"]), float(stats.chi2.sf(Wj, 2)), "hac_utils"
+        conf.append(item(f"(v) regime fixo, R_simples, h = {h}: p da interação = {rotulo}",
+                         float(stats.chi2.sf(W[0, 0], 1)), ref_i, 1e-8))
+        conf.append(item(f"(v) regime fixo, R_simples, h = {h}: p do conjunto = {rotulo}",
+                         float(stats.chi2.sf(W[1, 0], 2)), ref_c, 1e-8))
+        Wall, _ = wald(y.to_numpy(float), Z, ls(h), ZZi)
         conf.append(item(f"(v) regime fixo, h = {h}, L = {h + 1}: wald_sub(todas) × wald", W[2, 0], Wall[0], 1e-10, True))
     Z, y, n, Ls, ZZi, W, _ = regime(d987, ridge.to_numpy(float), "R_log_30", 30, "fixo")
     ks = np.arange(90, n - 90 + 1)
@@ -455,13 +474,21 @@ def conferencia(df, feats, r, ridge, flor, d987, Zs):
         for col in ("r2_oos_vs_media", "cw_p_unilateral", "dm_p_bilateral"):
             conf.append(item(f"(vi) h = 30, {nome}: {col} = passo 1", float(linha[col]), float(mref.loc[nome, col]), 1e-9))
     ss = sem_sobreposicao(df, feats, "R_log_30", 30)
+    if LEGADO:
+        ref_ss = 0.013899966008457762
+    else:
+        p2a = pd.read_csv(os.path.join(PASSO1, "p2a_wald_direto.csv"))
+        ref_ss = float(p2a[(p2a.y == "R_log") & p2a.amostra.str.startswith("completa, sem sobreposi")].p_F.iloc[0])
     conf.append(item("(vii) h = 30, completa: mediana do p F sem sobreposição = passo 1", ss["p_F_mediana"],
-                     0.013899966008457762, 1e-9))
+                     ref_ss, 1e-9))
     return pd.DataFrame(conf), (w30, h30, m30)
 
 
 # ---------------------------------------------------------------------------
 def main():
+    if PASSO1 is None:
+        raise SystemExit("BVRP_PASSO1 não definido: no modo novo, aponte para a pasta do passo 1 refeito "
+                         "(não há fallback para 20261020_200636; ele vale só com BVRP_LEGADO=1).")
     warnings.filterwarnings("ignore")
     t_ini = time.perf_counter()
     tempos = {}

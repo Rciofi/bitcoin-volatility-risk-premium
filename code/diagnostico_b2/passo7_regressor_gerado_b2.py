@@ -65,6 +65,7 @@ from statsmodels.tsa.ar_model import AutoReg  # noqa: E402
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(AQUI))
 sys.path.insert(0, os.path.join(ROOT, "code"))
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
 import retorno_bvrp_T10 as T10  # noqa: E402
 import retorno_bvrp_T11 as T11  # noqa: E402
@@ -93,8 +94,8 @@ def carregar():
     df, _, prev_t5, hp_t5 = T10.carregar()
     df[T11.ALVO_RV] = df[P.ALVO] + df["iv_30d"]
     cols_t4 = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), nrows=1).columns
-    feats_arv = [c for c in cols_t4 if c not in ("date", P.ALVO)]
-    feats_lin = [c for c in feats_arv if c != "vh_30d"]
+    feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)
+    assert set(feats_arv) | set(feats_lin) <= set(cols_t4), (feats_arv, feats_lin)
     origens = gerar_divisoes(len(df), h=P.H, janela="expansiva").origens
     oos = np.concatenate([o.teste for o in origens])
     hip_t11 = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "hiperparametros_T11.csv"), parse_dates=["origem"])

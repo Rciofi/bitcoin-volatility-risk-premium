@@ -2,7 +2,8 @@
 previsao_bvrp_T5.py — previsão do BVRP prospectivo (T5) e ajuste das árvores (T7)
 
 Alvo: alvo_bvrp_30d_fut = RV(t+1 a t+30) - IV_t, conhecido só em t+30.
-Dados: data/ml_dataset_T4.csv (N = 1.776, 17 variáveis explicativas).
+Dados: data/ml_dataset_T4.csv (N = 1.776; FEATURES_ARVORES e FEATURES_LINEARES de
+build_ml_dataset_T4: as mesmas 15 variáveis explicativas; 17 e 16 no modo legado).
 Divisão: split_utils.gerar_divisoes(h = 30): origens a cada 30 dias a partir de
 21/06/2023, treino com s <= t - 30, 987 datas fora da amostra. Janela
 expansiva (principal) e móvel de 730 (robustez).
@@ -12,9 +13,8 @@ Modelos
     media_historica      média do alvo no treino da origem (s <= t - 30)
     proxy_retrospectiva  vrp_30d em t (passeio aleatório)
     persistencia_viavel  bvrp_realizado_defasado em t (= alvo de t - 30)
-  Lineares (16 variáveis: todas menos vh_30d, pela colinearidade exata
-  vrp_30d = vh_30d - iv_30d): MQO, Ridge, LASSO. Padronização no treino.
-  Árvores (17 variáveis): floresta aleatória e XGBoost.
+  Lineares (FEATURES_LINEARES): MQO, Ridge, LASSO. Padronização no treino.
+  Árvores (FEATURES_ARVORES): floresta aleatória e XGBoost.
   α de Ridge/LASSO e hiperparâmetros das árvores escolhidos em CADA
   reestimação por validação cruzada embargada (split_utils.
   divisoes_validacao_cruzada: 5 dobras expansivas, treino da dobra com
@@ -63,6 +63,7 @@ from xgboost import XGBRegressor  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 from split_utils import divisoes_validacao_cruzada, gerar_divisoes  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALVO = "alvo_bvrp_30d_fut"
@@ -331,8 +332,8 @@ def main():
     df = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), parse_dates=["date"]).sort_values("date")
     df = df.reset_index(drop=True)
     assert (df["date"].diff().dropna() == pd.Timedelta(days=1)).all(), "datas não contínuas"
-    feats_arv = [c for c in df.columns if c not in ("date", ALVO)]
-    feats_lin = [c for c in feats_arv if c != "vh_30d"]
+    feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)
+    assert set(feats_arv) | set(feats_lin) <= set(df.columns), (feats_arv, feats_lin)
     print(f"N = {len(df)} ({df.date.iloc[0].date()} a {df.date.iloc[-1].date()}); "
           f"lineares: {len(feats_lin)} variáveis; árvores: {len(feats_arv)}")
 

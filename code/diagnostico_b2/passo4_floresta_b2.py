@@ -45,6 +45,7 @@ ROOT = os.path.dirname(os.path.dirname(AQUI))
 sys.path.insert(0, os.path.join(ROOT, "code"))
 import previsao_bvrp_T5 as P  # noqa: E402
 import retorno_bvrp_T11 as T11  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 
 HS = T11.HS
@@ -56,7 +57,7 @@ REF_T11 = os.path.join(ROOT, "outputs", "T11")
 
 
 def carregar():
-    df, _, _, _, feats_arv, _ = T11.carregar()                                    # 17 variáveis em nível
+    df, _, _, _, feats_arv, _ = T11.carregar()                                    # FEATURES_ARVORES, em nível
     d_log = df.copy()
     for h in HS:
         d_log[f"ret_fut_{h}d"] = np.log1p(df[f"ret_fut_{h}d"])
@@ -98,6 +99,26 @@ def sanidade(df, feats, out):
     print("=== Sanidade (h = 1, R_simples × T11) ===\n" + s.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
     if not s.bate.all():
         print(f"\nSANIDADE FALHOU: maior diferença absoluta = {s.dif.max():.6g}. Os horizontes não foram rodados.")
+        sys.exit(2)
+
+
+def sanidade_protocolo(prev, hiper, out):
+    """Lista nova: a leitura B do T11 (retorno simples) usa a lista anterior, então só o protocolo é
+    conferido em h = 1: mesmas origens, n_treino e treino_fim, e realizado = log1p(realizado simples)."""
+    ref = pd.read_csv(os.path.join(REF_T11, "previsoes_arvore_retorno_T11.csv"), parse_dates=["date"]).query("h == 1")
+    p = prev[prev.h == 1].assign(date=lambda d: pd.to_datetime(d.date)).merge(ref, on="date", suffixes=("", "_t11"))
+    assert len(p) == N_OOS
+    hr = pd.read_csv(os.path.join(REF_T11, "hiperparametros_arvore_retorno_T11.csv"), parse_dates=["origem"]).query("h == 1")
+    hm = hiper[hiper.h == 1].merge(hr, on="origem", suffixes=("", "_t11"))
+    assert len(hm) == len(hr) == len(hiper[hiper.h == 1])
+    linhas = [{"item": "h = 1: realizado = log1p(realizado simples do T11) (máx. |dif|)",
+               "dif": float(np.max(np.abs(p.realizado - np.log1p(p.realizado_t11)))), "tol": TOL},
+              {"item": "h = 1: origens com n_treino ou treino_fim diferentes do T11",
+               "dif": float(((hm.n_treino != hm.n_treino_t11) | (hm.treino_fim != hm.treino_fim_t11)).sum()), "tol": 0.0}]
+    s = pd.DataFrame(linhas).assign(bate=lambda d: d.dif <= d.tol)
+    s.to_csv(os.path.join(out, "sanidade_protocolo_h1.csv"), index=False)
+    print("=== Sanidade do protocolo (h = 1 × T11, lista anterior) ===\n" + s.to_string(index=False))
+    if not s.bate.all():
         sys.exit(2)
 
 
@@ -184,8 +205,11 @@ def main():
     print(f"Saídas em {out}; núcleos: {cpu_count()}", flush=True)
     t_ini = time.perf_counter()
     df, d_log, feats = carregar()
-    sanidade(df, feats, out)
+    if LEGADO:
+        sanidade(df, feats, out)
     prev, hiper = horizontes(d_log, feats, out)
+    if not LEGADO:
+        sanidade_protocolo(prev, hiper, out)
     conf, met, res = agregado(d_log, feats, prev, hiper, args.etapa_a, out)
     fmt = lambda v: f"{v:.4g}"  # noqa: E731
     print("\n=== Conferência com a Etapa A ===\n" + conf.to_string(index=False, float_format=lambda v: f"{v:.3g}"))

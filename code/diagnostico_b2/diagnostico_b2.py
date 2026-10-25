@@ -56,6 +56,7 @@ from scipy import stats  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "code"))
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 from hac_utils import mqo_newey_west, sensibilidade_defasagens  # noqa: E402
@@ -78,7 +79,8 @@ YS = {"R_log": "log-retorno acumulado de t+1 a t+30 (principal)",
 def carregar():
     df = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), parse_dates=["date"])
     df = df.sort_values("date").reset_index(drop=True)
-    feats = [c for c in df.columns if c not in ("date", P.ALVO, "vh_30d")]          # 16, como no T5
+    feats = list(FEATURES_LINEARES)                                                 # como no T5
+    assert set(feats) <= set(df.columns), feats
     vt = pd.read_csv(os.path.join(ROOT, "data", "vrp_with_targets.csv"), parse_dates=["date"])
     df = df.merge(vt[["date", "ret_fut_30d"]], on="date", how="left")
     assert df.ret_fut_30d.notna().all()
@@ -116,6 +118,24 @@ def sanidade(df, w):
     """Refaz, com as previsões gravadas, números publicados; SystemExit se não baterem."""
     linhas = []
     d = df.set_index("date").loc[w.index]
+    if not LEGADO:                      # T10 e leitura B do T11 usam a lista anterior: só o realizado
+        pb = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "previsoes_arvore_retorno_T11.csv"))
+        pb = pb[pb.h == H]
+        real = pd.Series(pb.realizado.to_numpy(), index=pd.to_datetime(pb.date))
+        linhas.append({"item": "T11 leitura B: max|realizado − ret_fut_30d|",
+                       "refeito": float(np.max(np.abs(real - df.set_index("date").ret_fut_30d.loc[real.index]))),
+                       "gravado": 0.0})
+        res = mqo_newey_west(d.ret_fut_30d, w["Ridge"].rename("bvrp_previsto"), h=H)
+        Z = np.column_stack([np.ones(len(d)), w["Ridge"].to_numpy(float)])
+        b_np = np.linalg.lstsq(Z, d.ret_fut_30d.to_numpy(float), rcond=None)[0][1]
+        linhas.append({"item": "Ridge h=30: beta numpy = hac_utils", "refeito": float(b_np),
+                       "gravado": float(res.params["bvrp_previsto"])})
+        s = pd.DataFrame(linhas).assign(dif=lambda t: (t.refeito - t.gravado).abs())
+        s["bate"] = s.dif <= TOL
+        print("\n=== Sanidade ===\n" + s.to_string(index=False, float_format=lambda v: f"{v:.6g}"))
+        if not s.bate.all():
+            raise SystemExit("SANIDADE FALHOU: ver tabela acima. Nada mais foi calculado.")
+        return s
     res = mqo_newey_west(d.ret_fut_30d, w["Ridge"].rename("bvrp_previsto"), h=H)
     t10 = pd.read_csv(os.path.join(ROOT, "outputs", "T10", "principal_T10.csv"))
     t10 = t10[(t10.modelo == "Ridge") & (t10.h == H)].iloc[0]
@@ -322,9 +342,10 @@ def main():
     print("\n=== Parte 2(a): Wald, todas as inclinações = 0 ===\n" + wald.to_string(index=False, float_format=f))
     print("\n=== Parte 2(b): fora da amostra ===\n" + met.to_string(index=False, float_format=f))
     print("\n=== Parte 2(b): α nas pontas da grade ===\n" + pontas.to_string(index=False, float_format=f))
-    t11 = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "arvore_retorno_T11.csv"))
-    print("\n=== Já existente (T11, leitura B): floresta direto no retorno, h = 30 ===\n"
-          + t11[t11.h == H].to_string(index=False, float_format=f))
+    if LEGADO:
+        t11 = pd.read_csv(os.path.join(ROOT, "outputs", "T11", "arvore_retorno_T11.csv"))
+        print("\n=== Já existente (T11, leitura B): floresta direto no retorno, h = 30 ===\n"
+              + t11[t11.h == H].to_string(index=False, float_format=f))
     print(f"\nSaídas em {out}")
 
 

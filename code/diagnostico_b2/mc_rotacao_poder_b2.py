@@ -167,20 +167,21 @@ def conferencia(df, feats, casos):
     W, _ = wald(df.R_log.to_numpy(), Zf, LS, ZZi)
     res = {31: mqo_newey_west(df.R_log, df[feats], h=H),
            61: sensibilidade_defasagens(df.R_log, df[feats], lags=[61])[61]}
+    q = len(feats)
     for i, L in enumerate(LS):
-        ws = float(np.squeeze(res[L].wald_test(np.eye(17)[1:], use_f=False, scalar=True).statistic))
+        ws = float(np.squeeze(res[L].wald_test(np.eye(q + 1)[1:], use_f=False, scalar=True).statistic))
         conf.append({"item": f"q16 completa, R_log, L = {L}: W numpy × hac_utils", "numpy": W[i], "referencia": ws,
                      "bate": abs(W[i] - ws) <= 1e-8 * max(1, ws)})
-    p = float(stats.chi2.sf(W[0], 16))
-    conf += [{"item": "q16 completa, L = 31: W arredondado = 20,01", "numpy": W[0], "referencia": 20.01,
-              "bate": round(W[0], 2) == 20.01},
-             {"item": "q16 completa, L = 31: p χ² arredondado = 0,220", "numpy": p, "referencia": 0.220,
-              "bate": round(p, 3) == 0.220}]
+    p = float(stats.chi2.sf(W[0], q))
+    conf += [{"item": f"q{q} completa, L = 31: W arredondado = 19,18 (passo 1 novo)", "numpy": W[0], "referencia": 19.18,
+              "bate": round(W[0], 2) == 19.18},
+             {"item": f"q{q} completa, L = 31: p χ² arredondado = 0,206 (passo 1 novo)", "numpy": p, "referencia": 0.206,
+              "bate": round(p, 3) == 0.206}]
     c = casos["q1_R_simples"]
     W1, _ = wald(c["y"], c["desenhos"]["um_fator"][0], [31])
     p1 = float(stats.chi2.sf(W1[0], 1))
-    conf.append({"item": "q1 Ridge, R_simples, L = 31: p = p HAC do T10 (0,0909109)", "numpy": p1,
-                 "referencia": 0.0909109, "bate": abs(p1 - 0.0909109) < 1e-6})
+    conf.append({"item": "q1 Ridge, R_simples, L = 31: p = p HAC do passo 2 novo (0,1519233)", "numpy": p1,
+                 "referencia": 0.1519233327, "bate": abs(p1 - 0.1519233327) < 1e-6})
     return pd.DataFrame(conf)
 
 

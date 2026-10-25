@@ -25,6 +25,12 @@ cuja média histórica da VH não está gravada), a regressão principal, o F1, 
 resumo do bootstrap, o F2 (de bootstrap_betas_T11.csv) e o HAC empilhado, e
 confere com os CSVs de outputs/T11.
 
+Com a lista atual de variáveis (sem BVRP_LEGADO=1), as etapas retorno, conjunto e arvore_retorno do T11
+continuam as da v4.3: a regressão principal, o F1, o bootstrap, o F2, o HAC empilhado, as tabelas
+tab_principal, tab_robustez, tab_conjunto, tab_regime e tab_arvore_retorno e a fig_betas só são
+conferidos e gravados no modo legado. No modo atual saem a conferência de R² e Clark–West,
+tab_previsao_formas, tab_retorno_regime, tab_sinal e as figuras de importância, cortes e dependência parcial.
+
 Uso:  python code/publicar_cap7.py [--raiz DIR]
       --raiz: onde gravar tables/ e figs/ (padrão: a raiz do repositório)
 """
@@ -42,6 +48,7 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import previsao_bvrp_T5 as P  # noqa: E402
 import retorno_bvrp_T11 as T11  # noqa: E402
+from build_ml_dataset_T4 import LEGADO  # noqa: E402
 from avaliacao_utils import clark_west, r2_fora_da_amostra  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,7 +71,8 @@ MODELOS_PREV = [("Ridge_direto", "Ridge, direta"), ("floresta_direta", "Floresta
                 ("Ridge_rv_menos_iv", r"Ridge, $\hat f(X_t) - \text{IV}_t$"),
                 ("media_rv_menos_iv", r"Média histórica da VH $-\ \text{IV}_t$")]
 # símbolos das variáveis nas figuras (mathtext), como no dicionário do Cap. 5
-SIMBOLO = {"vh_1d": r"$\mathrm{VH}_{t:t}$", "vh_5d": r"$\mathrm{VH}_{t-4:t}$", "vh_30d": r"$\mathrm{VH}_{t-29:t}$",
+SIMBOLO = {"vh_1d": r"$\mathrm{VH}_{t:t}$", "vh_5d": r"$\mathrm{VH}_{t-4:t}$", "vh_10d": r"$\mathrm{VH}_{t-9:t}$",
+           "vh_30d": r"$\mathrm{VH}_{t-29:t}$",
            "vh_60d": r"$\mathrm{VH}_{t-59:t}$", "vh_90d": r"$\mathrm{VH}_{t-89:t}$", "iv_30d": r"$\mathrm{IV}_t$",
            "d_iv_1d": r"$\Delta_1\mathrm{IV}_t$", "d_iv_5d": r"$\Delta_5\mathrm{IV}_t$",
            "iv_menos_ma5d": r"$\mathrm{IV}_t-\overline{\mathrm{IV}}_{t-4:t}$",
@@ -178,21 +186,25 @@ def main():
                      f"R² {janela} {m}")
             conferir(abs(clark_west(y, p, ref, h=T11.H_ALVO)["cw_p_unilateral"]
                          - met.loc[(janela, m), "cw_p_unilateral_vs_media_historica"]) < TOL, f"CW {janela} {m}")
-    regs = T11.regressores(prev_t11, prev_t5)
-    pr_n = T11.principal(df, regs)
-    conferir_df(pr_n, pr, ["regressor", "h"], ["beta", "ep_hac", "p_hac", "r2"], "principal")
-    conferir_df(T11.regime_f1(df, regs), f1, ["regressor", "corte", "h"],
-                ["b_bvrp_previsto", "b_interacao", "p_3coef", "p_2coef"], "F1")
-    conferir_df(T11.resumo_bootstrap(boot, pr), rb, ["regressor", "variante", "bloco", "h"],
-                ["razao_media_beta", "ep_corrigido", "p_boot"], "resumo do bootstrap")
-    est = lambda c: pr[pr.regressor == c["regressor"]].sort_values("h").beta.to_numpy()  # noqa: E731
-    g, _, _ = T11.conjunto_de(boot, est, ["regressor", "variante", "bloco"])
-    conferir_df(g, tc, ["regressor", "variante", "bloco"], ["W", "p_wald", "p_max_t", "num_condicao_corr"], "F2")
-    for reg, p in regs.items():
-        R = df.set_index("date").loc[p.index, [f"ret_fut_{h}d" for h in HS]].to_numpy(float)
-        w = T11.wald_hac_empilhado(p.to_numpy(), R, max(HS) + 1)
-        conferir(abs(w["p_wald"] - th.set_index("regressor").loc[reg, "p_wald"]) < TOL, f"HAC empilhado {reg}")
-    print("Conferência: R², Clark–West, regressões, F1, bootstrap, F2 e HAC empilhado batem com outputs/T11.")
+    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+        regs = T11.regressores(prev_t11, prev_t5)
+        pr_n = T11.principal(df, regs)
+        conferir_df(pr_n, pr, ["regressor", "h"], ["beta", "ep_hac", "p_hac", "r2"], "principal")
+        conferir_df(T11.regime_f1(df, regs), f1, ["regressor", "corte", "h"],
+                    ["b_bvrp_previsto", "b_interacao", "p_3coef", "p_2coef"], "F1")
+        conferir_df(T11.resumo_bootstrap(boot, pr), rb, ["regressor", "variante", "bloco", "h"],
+                    ["razao_media_beta", "ep_corrigido", "p_boot"], "resumo do bootstrap")
+        est = lambda c: pr[pr.regressor == c["regressor"]].sort_values("h").beta.to_numpy()  # noqa: E731
+        g, _, _ = T11.conjunto_de(boot, est, ["regressor", "variante", "bloco"])
+        conferir_df(g, tc, ["regressor", "variante", "bloco"], ["W", "p_wald", "p_max_t", "num_condicao_corr"], "F2")
+        for reg, p in regs.items():
+            R = df.set_index("date").loc[p.index, [f"ret_fut_{h}d" for h in HS]].to_numpy(float)
+            w = T11.wald_hac_empilhado(p.to_numpy(), R, max(HS) + 1)
+            conferir(abs(w["p_wald"] - th.set_index("regressor").loc[reg, "p_wald"]) < TOL, f"HAC empilhado {reg}")
+        print("Conferência: R², Clark–West, regressões, F1, bootstrap, F2 e HAC empilhado batem com outputs/T11.")
+    else:
+        print("Conferência: R² e Clark–West batem com outputs/T11; regressões, F1, bootstrap, F2 e HAC "
+              "empilhado só no modo legado (etapas retorno, conjunto e arvore_retorno da v4.3).")
 
     # ---------------- Previsão do BVRP nas duas formas ----------------
     linhas = []
@@ -215,95 +227,96 @@ def main():
                   "lrrrrr", r"Modelo & $R^2_{\text{fora}}$ & $R^2_{\text{fora}}$ (móvel) & $p$ (CW) & "
                   r"Negativas & BVRP $> 0$", linhas, nota))
 
-    # ---------------- Tabela principal ----------------
-    e = pr[pr.regressor == PRINCIPAL].set_index("h")
-    b = rb[(rb.regressor == PRINCIPAL) & (rb.variante == "dois_niveis") & (rb.bloco == 60)].set_index("h")
-    linhas = [rf"{h} & {fmt(100 * e.loc[h, 'beta'])} & {fmt(100 * e.loc[h, 'ep_hac'])} & {fmt_p(e.loc[h, 'p_hac'])} & "
-              rf"{fmt(e.loc[h, 'r2'], 4)} & {fmt(b.loc[h, 'razao_media_beta'], 2)} & "
-              rf"{fmt_p(b.loc[h, 'p_boot']) if np.isfinite(b.loc[h, 'p_boot']) else '--'} \\" for h in HS]
-    cab = (r" & & \multicolumn{3}{c}{HAC} & \multicolumn{2}{c}{Bootstrap em dois níveis} \\ "
-           r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}" "\n"
-           r"$h$ & $\hat\beta_h$ & EP & $p$ & $R^2$ & $\lambda$ & $p$")
-    nota = (r"$R_{t+h} = \alpha_h + \beta_h\,\widehat{\text{BVRP}}_t + \varepsilon_{t+h}$, com "
-            r"$\widehat{\text{BVRP}}_t = \hat f(X_t) - \text{IV}_t$ e $\hat f$ a floresta aleatória para "
-            r"$\text{VH}_{t+1:t+30}$ (janela expansiva); 987 datas. $\hat\beta_h$ e EP em pontos percentuais de "
-            r"retorno por ponto percentual de BVRP previsto. HAC: Newey--West com $h+1$ defasagens. Bootstrap: 999 "
-            r"reamostragens em blocos de 60 dias; $\lambda$ é a razão entre a média dos $\beta^*$ e $\hat\beta_h$, "
-            r"e o valor-$p$ usa o EP do bootstrap dividido por $\lambda$; com $\lambda \le 0$, a correção não é "
-            r"definida (--).")
-    gravar(os.path.join(dir_tab, "tab_principal.tex"),
-           tabela("Retorno futuro sobre o BVRP previsto pela floresta: estimativas e inferência por horizonte.",
-                  "tab:retnl-principal", "rrrrrrr", cab, linhas, nota))
+    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+        # ---------------- Tabela principal ----------------
+        e = pr[pr.regressor == PRINCIPAL].set_index("h")
+        b = rb[(rb.regressor == PRINCIPAL) & (rb.variante == "dois_niveis") & (rb.bloco == 60)].set_index("h")
+        linhas = [rf"{h} & {fmt(100 * e.loc[h, 'beta'])} & {fmt(100 * e.loc[h, 'ep_hac'])} & {fmt_p(e.loc[h, 'p_hac'])} & "
+                  rf"{fmt(e.loc[h, 'r2'], 4)} & {fmt(b.loc[h, 'razao_media_beta'], 2)} & "
+                  rf"{fmt_p(b.loc[h, 'p_boot']) if np.isfinite(b.loc[h, 'p_boot']) else '--'} \\" for h in HS]
+        cab = (r" & & \multicolumn{3}{c}{HAC} & \multicolumn{2}{c}{Bootstrap em dois níveis} \\ "
+               r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}" "\n"
+               r"$h$ & $\hat\beta_h$ & EP & $p$ & $R^2$ & $\lambda$ & $p$")
+        nota = (r"$R_{t+h} = \alpha_h + \beta_h\,\widehat{\text{BVRP}}_t + \varepsilon_{t+h}$, com "
+                r"$\widehat{\text{BVRP}}_t = \hat f(X_t) - \text{IV}_t$ e $\hat f$ a floresta aleatória para "
+                r"$\text{VH}_{t+1:t+30}$ (janela expansiva); 987 datas. $\hat\beta_h$ e EP em pontos percentuais de "
+                r"retorno por ponto percentual de BVRP previsto. HAC: Newey--West com $h+1$ defasagens. Bootstrap: 999 "
+                r"reamostragens em blocos de 60 dias; $\lambda$ é a razão entre a média dos $\beta^*$ e $\hat\beta_h$, "
+                r"e o valor-$p$ usa o EP do bootstrap dividido por $\lambda$; com $\lambda \le 0$, a correção não é "
+                r"definida (--).")
+        gravar(os.path.join(dir_tab, "tab_principal.tex"),
+               tabela("Retorno futuro sobre o BVRP previsto pela floresta: estimativas e inferência por horizonte.",
+                      "tab:retnl-principal", "rrrrrrr", cab, linhas, nota))
 
-    # ---------------- Robustez: outros regressores ----------------
-    linhas = []
-    for reg in REGS[1:]:
-        e = pr[pr.regressor == reg].set_index("h")
-        b = rb[(rb.regressor == reg) & (rb.variante == "dois_niveis") & (rb.bloco == 60)].set_index("h")
-        linhas.append(rf"\multicolumn{{7}}{{l}}{{\textit{{{NOME_REG[reg]}}}}} \\")
-        linhas.append(r"\quad $\hat\beta_h$ & " + " & ".join(fmt(100 * e.loc[h, "beta"]) for h in HS) + r" \\")
-        linhas.append(r"\quad $p$ HAC & " + " & ".join(fmt_p(e.loc[h, "p_hac"]) for h in HS) + r" \\")
-        linhas.append(r"\quad $p$ bootstrap & " + " & ".join(
-            fmt_p(b.loc[h, "p_boot"]) if np.isfinite(b.loc[h, "p_boot"]) else "--" for h in HS) + r" \\")
-    nota = (r"Mesma especificação da Tabela~\ref{tab:retnl-principal}, com o BVRP previsto por outros modelos. "
-            r"Forma direta: previsões do Capítulo~\ref{chap:previsao_bvrp}. Bootstrap em dois níveis, 999 "
-            r"reamostragens em blocos de 60 dias, as mesmas em todos os regressores; -- quando $\lambda \le 0$.")
-    gravar(os.path.join(dir_tab, "tab_robustez.tex"),
-           tabela("Testes de robustez: retorno futuro sobre o BVRP previsto por outros modelos.",
-                  "tab:retnl-robustez", "l" + "r" * 6, " & " + " & ".join(rf"$h = {h}$" for h in HS), linhas, nota))
+        # ---------------- Robustez: outros regressores ----------------
+        linhas = []
+        for reg in REGS[1:]:
+            e = pr[pr.regressor == reg].set_index("h")
+            b = rb[(rb.regressor == reg) & (rb.variante == "dois_niveis") & (rb.bloco == 60)].set_index("h")
+            linhas.append(rf"\multicolumn{{7}}{{l}}{{\textit{{{NOME_REG[reg]}}}}} \\")
+            linhas.append(r"\quad $\hat\beta_h$ & " + " & ".join(fmt(100 * e.loc[h, "beta"]) for h in HS) + r" \\")
+            linhas.append(r"\quad $p$ HAC & " + " & ".join(fmt_p(e.loc[h, "p_hac"]) for h in HS) + r" \\")
+            linhas.append(r"\quad $p$ bootstrap & " + " & ".join(
+                fmt_p(b.loc[h, "p_boot"]) if np.isfinite(b.loc[h, "p_boot"]) else "--" for h in HS) + r" \\")
+        nota = (r"Mesma especificação da Tabela~\ref{tab:retnl-principal}, com o BVRP previsto por outros modelos. "
+                r"Forma direta: previsões do Capítulo~\ref{chap:previsao_bvrp}. Bootstrap em dois níveis, 999 "
+                r"reamostragens em blocos de 60 dias, as mesmas em todos os regressores; -- quando $\lambda \le 0$.")
+        gravar(os.path.join(dir_tab, "tab_robustez.tex"),
+               tabela("Testes de robustez: retorno futuro sobre o BVRP previsto por outros modelos.",
+                      "tab:retnl-robustez", "l" + "r" * 6, " & " + " & ".join(rf"$h = {h}$" for h in HS), linhas, nota))
 
-    # ---------------- Teste conjunto (F2) ----------------
-    linhas = []
-    tcx, thx = tc.set_index(["regressor", "variante", "bloco"]), th.set_index("regressor")
-    for reg in REGS:
-        r, s2 = tcx.loc[(reg, "dois_niveis", 60)], tcx.loc[(reg, "so_segundo_nivel", 60)]
-        linhas.append(rf"{NOME_REG[reg]} & {fmt(r.W, 2)} & {fmt_p(r.p_wald)} & {fmt(r.p_max_t, 3)} & "
-                      rf"{fmt_p(thx.loc[reg, 'p_wald'])} & {fmt_p(s2.p_wald)} \\")
-        if reg == PRINCIPAL:
-            for bl in (30, 90):
-                r = tcx.loc[(reg, "dois_niveis", bl)]
-                linhas.append(rf"\quad blocos de {bl} dias & {fmt(r.W, 2)} & {fmt_p(r.p_wald)} & "
-                              rf"{fmt(r.p_max_t, 3)} & & \\")
-    nota = (r"$H_0$: $\beta_h = 0$ nos seis horizontes. Wald: $W = \bar\beta^{*\prime}\,\Sigma^{*-1}\,\bar\beta^*$, "
-            r"com a média e a covariância dos $\beta^*$ do bootstrap em dois níveis (blocos de 60 dias, salvo "
-            r"indicação), $\chi^2(6)$; continua definido quando $\lambda_h \le 0$. max-$|t|$: valor-$p$ global do "
-            r"maior $|z_h|$. HAC empilhado: as seis regressões em conjunto, Newey--West com 61 defasagens. As duas "
-            r"últimas colunas ignoram a estimação do BVRP previsto.")
-    gravar(os.path.join(dir_tab, "tab_conjunto.tex"),
-           tabela("Teste conjunto nos seis horizontes.", "tab:retnl-conjunto", "lrrrrr",
-                  r"Regressor & $W$ & \multicolumn{4}{c}{Valor-$p$} \\ \cmidrule(lr){3-6}" "\n"
-                  r" & & Wald & max-$|t|$ & HAC empilhado & só 2º nível",
-                  linhas, nota, tamanho=r"\footnotesize"))
+        # ---------------- Teste conjunto (F2) ----------------
+        linhas = []
+        tcx, thx = tc.set_index(["regressor", "variante", "bloco"]), th.set_index("regressor")
+        for reg in REGS:
+            r, s2 = tcx.loc[(reg, "dois_niveis", 60)], tcx.loc[(reg, "so_segundo_nivel", 60)]
+            linhas.append(rf"{NOME_REG[reg]} & {fmt(r.W, 2)} & {fmt_p(r.p_wald)} & {fmt(r.p_max_t, 3)} & "
+                          rf"{fmt_p(thx.loc[reg, 'p_wald'])} & {fmt_p(s2.p_wald)} \\")
+            if reg == PRINCIPAL:
+                for bl in (30, 90):
+                    r = tcx.loc[(reg, "dois_niveis", bl)]
+                    linhas.append(rf"\quad blocos de {bl} dias & {fmt(r.W, 2)} & {fmt_p(r.p_wald)} & "
+                                  rf"{fmt(r.p_max_t, 3)} & & \\")
+        nota = (r"$H_0$: $\beta_h = 0$ nos seis horizontes. Wald: $W = \bar\beta^{*\prime}\,\Sigma^{*-1}\,\bar\beta^*$, "
+                r"com a média e a covariância dos $\beta^*$ do bootstrap em dois níveis (blocos de 60 dias, salvo "
+                r"indicação), $\chi^2(6)$; continua definido quando $\lambda_h \le 0$. max-$|t|$: valor-$p$ global do "
+                r"maior $|z_h|$. HAC empilhado: as seis regressões em conjunto, Newey--West com 61 defasagens. As duas "
+                r"últimas colunas ignoram a estimação do BVRP previsto.")
+        gravar(os.path.join(dir_tab, "tab_conjunto.tex"),
+               tabela("Teste conjunto nos seis horizontes.", "tab:retnl-conjunto", "lrrrrr",
+                      r"Regressor & $W$ & \multicolumn{4}{c}{Valor-$p$} \\ \cmidrule(lr){3-6}" "\n"
+                      r" & & Wald & max-$|t|$ & HAC empilhado & só 2º nível",
+                      linhas, nota, tamanho=r"\footnotesize"))
 
-    # ---------------- F1: regime ----------------
-    g = f1[f1.regressor == PRINCIPAL].set_index(["corte", "h"])
-    linhas = [rf"{h} & {fmt(g.loc[('fixo', h), 'qui2_3coef'], 2)} & {fmt_p(g.loc[('fixo', h), 'p_3coef'])} & "
-              rf"{fmt_p(g.loc[('fixo', h), 'p_2coef'])} & {fmt(g.loc[('expansivo', h), 'qui2_3coef'], 2)} & "
-              rf"{fmt_p(g.loc[('expansivo', h), 'p_3coef'])} & {fmt_p(g.loc[('expansivo', h), 'p_2coef'])} \\"
-              for h in HS]
-    n_abaixo = int((f1[["p_3coef"]].to_numpy() < T11.BONFERRONI).sum())
-    cab = (r" & \multicolumn{3}{c}{Corte fixo} & \multicolumn{3}{c}{Corte expansivo} \\ "
-           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}" "\n"
-           r"$h$ & $\chi^2(3)$ & $p$ & $p$ (regime) & $\chi^2(3)$ & $p$ & $p$ (regime)")
-    nota = (r"$R_{t+h} = \alpha_h + \beta_h\,\widehat{\text{BVRP}}_t + \delta_h D_t + \gamma_h D_t\,"
-            r"\widehat{\text{BVRP}}_t + \varepsilon_{t+h}$, com o BVRP previsto da Tabela~\ref{tab:retnl-principal}. "
-            r"$\chi^2(3)$ e $p$: Wald de $\beta_h = \delta_h = \gamma_h = 0$; $p$ (regime): Wald de "
-            r"$\delta_h = \gamma_h = 0$. HAC com $h+1$ defasagens, que ignora a estimação do BVRP previsto. "
-            r"Corte fixo: $37{,}3\%$ a.a.; expansivo: reestimado em cada origem.")
-    gravar(os.path.join(dir_tab, "tab_regime.tex"),
-           tabela("Teste de significância conjunta por horizonte, com o regime de volatilidade.", "tab:retnl-regime",
-                  "rrrrrrr", cab, linhas, nota))
+        # ---------------- F1: regime ----------------
+        g = f1[f1.regressor == PRINCIPAL].set_index(["corte", "h"])
+        linhas = [rf"{h} & {fmt(g.loc[('fixo', h), 'qui2_3coef'], 2)} & {fmt_p(g.loc[('fixo', h), 'p_3coef'])} & "
+                  rf"{fmt_p(g.loc[('fixo', h), 'p_2coef'])} & {fmt(g.loc[('expansivo', h), 'qui2_3coef'], 2)} & "
+                  rf"{fmt_p(g.loc[('expansivo', h), 'p_3coef'])} & {fmt_p(g.loc[('expansivo', h), 'p_2coef'])} \\"
+                  for h in HS]
+        n_abaixo = int((f1[["p_3coef"]].to_numpy() < T11.BONFERRONI).sum())
+        cab = (r" & \multicolumn{3}{c}{Corte fixo} & \multicolumn{3}{c}{Corte expansivo} \\ "
+               r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}" "\n"
+               r"$h$ & $\chi^2(3)$ & $p$ & $p$ (regime) & $\chi^2(3)$ & $p$ & $p$ (regime)")
+        nota = (r"$R_{t+h} = \alpha_h + \beta_h\,\widehat{\text{BVRP}}_t + \delta_h D_t + \gamma_h D_t\,"
+                r"\widehat{\text{BVRP}}_t + \varepsilon_{t+h}$, com o BVRP previsto da Tabela~\ref{tab:retnl-principal}. "
+                r"$\chi^2(3)$ e $p$: Wald de $\beta_h = \delta_h = \gamma_h = 0$; $p$ (regime): Wald de "
+                r"$\delta_h = \gamma_h = 0$. HAC com $h+1$ defasagens, que ignora a estimação do BVRP previsto. "
+                r"Corte fixo: $37{,}3\%$ a.a.; expansivo: reestimado em cada origem.")
+        gravar(os.path.join(dir_tab, "tab_regime.tex"),
+               tabela("Teste de significância conjunta por horizonte, com o regime de volatilidade.", "tab:retnl-regime",
+                      "rrrrrrr", cab, linhas, nota))
 
-    # ---------------- Floresta direto no retorno ----------------
-    linhas = [rf"{h} & {fmt(ar.loc[h, 'r2_oos_vs_media_historica'])} & {fmt_p(ar.loc[h, 'cw_p_unilateral'])} & "
-              rf"{fmt_p(ar.loc[h, 'dm_p_bilateral'])} & {fmt(ar.loc[h, 'r2_dentro_amostra_media'], 2)} \\" for h in HS]
-    nota = (r"$R_{t+h} = g_h(X_t) + \varepsilon_{t+h}$, com $g_h$ uma floresta aleatória por horizonte, as mesmas "
-            r"variáveis, origens e janela expansiva, e embargo de $h$ dias; 987 previsões. $R^2_{\text{fora}}$ "
-            r"contra a média histórica do retorno; Clark--West unilateral e Diebold--Mariano bilateral contra a "
-            r"média histórica, com HAC de $h+1$ defasagens. $R^2$ dentro: média nas 33 origens.")
-    gravar(os.path.join(dir_tab, "tab_arvore_retorno.tex"),
-           tabela("Floresta aleatória direto no retorno futuro.", "tab:retnl-arvore-retorno", "rrrrr",
-                  r"$h$ & $R^2_{\text{fora}}$ & $p$ (CW) & $p$ (DM) & $R^2$ dentro", linhas, nota))
+        # ---------------- Floresta direto no retorno ----------------
+        linhas = [rf"{h} & {fmt(ar.loc[h, 'r2_oos_vs_media_historica'])} & {fmt_p(ar.loc[h, 'cw_p_unilateral'])} & "
+                  rf"{fmt_p(ar.loc[h, 'dm_p_bilateral'])} & {fmt(ar.loc[h, 'r2_dentro_amostra_media'], 2)} \\" for h in HS]
+        nota = (r"$R_{t+h} = g_h(X_t) + \varepsilon_{t+h}$, com $g_h$ uma floresta aleatória por horizonte, as mesmas "
+                r"variáveis, origens e janela expansiva, e embargo de $h$ dias; 987 previsões. $R^2_{\text{fora}}$ "
+                r"contra a média histórica do retorno; Clark--West unilateral e Diebold--Mariano bilateral contra a "
+                r"média histórica, com HAC de $h+1$ defasagens. $R^2$ dentro: média nas 33 origens.")
+        gravar(os.path.join(dir_tab, "tab_arvore_retorno.tex"),
+               tabela("Floresta aleatória direto no retorno futuro.", "tab:retnl-arvore-retorno", "rrrrr",
+                      r"$h$ & $R^2_{\text{fora}}$ & $p$ (CW) & $p$ (DM) & $R^2$ dentro", linhas, nota))
 
     # ---------------- Retorno futuro por regime ----------------
     linhas = []
@@ -350,26 +363,27 @@ def main():
            tabela("BVRP e variação da IV pelo sinal do retorno do dia.", "tab:retnl-sinal", "lrrrr",
                   r"Variável & $r_t > 0$ & $r_t < 0$ & Diferença & $p$", linhas, nota))
 
-    # ---------------- Figura: β por h ----------------
-    fig, ax = plt.subplots(figsize=(9, 4.6))
-    x = np.arange(len(HS))
-    estilos = {"floresta_rv_menos_iv": (AZUL, "o", -0.24), "floresta_direta": (LARANJA, "s", -0.08),
-               "Ridge_rv_menos_iv": (CINZA, "^", 0.08), "Ridge_direto": ("#555555", "D", 0.24)}
-    for reg in REGS:
-        e = pr[pr.regressor == reg].set_index("h").loc[HS]
-        cor, mk, dx = estilos[reg]
-        ax.errorbar(x + dx, 100 * e.beta, yerr=1.96 * 100 * e.ep_hac, fmt=mk, color=cor, capsize=3,
-                    markersize=5, label=NOME_FIG[reg])
-    ax.axhline(0, color="gray", linewidth=0.7, linestyle=":")
-    ax.set_xticks(x, [str(h) for h in HS])
-    ax.set_xlabel("Horizonte $h$ (dias)")
-    ax.set_ylabel(r"$\hat\beta_h$ (p.p. de retorno por p.p. de BVRP previsto)")
-    ax.yaxis.set_major_formatter(fmt_eixo)
-    ax.legend(fontsize=8, loc="lower left")
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(os.path.join(dir_fig, "fig_betas.png"), dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+        # ---------------- Figura: β por h ----------------
+        fig, ax = plt.subplots(figsize=(9, 4.6))
+        x = np.arange(len(HS))
+        estilos = {"floresta_rv_menos_iv": (AZUL, "o", -0.24), "floresta_direta": (LARANJA, "s", -0.08),
+                   "Ridge_rv_menos_iv": (CINZA, "^", 0.08), "Ridge_direto": ("#555555", "D", 0.24)}
+        for reg in REGS:
+            e = pr[pr.regressor == reg].set_index("h").loc[HS]
+            cor, mk, dx = estilos[reg]
+            ax.errorbar(x + dx, 100 * e.beta, yerr=1.96 * 100 * e.ep_hac, fmt=mk, color=cor, capsize=3,
+                        markersize=5, label=NOME_FIG[reg])
+        ax.axhline(0, color="gray", linewidth=0.7, linestyle=":")
+        ax.set_xticks(x, [str(h) for h in HS])
+        ax.set_xlabel("Horizonte $h$ (dias)")
+        ax.set_ylabel(r"$\hat\beta_h$ (p.p. de retorno por p.p. de BVRP previsto)")
+        ax.yaxis.set_major_formatter(fmt_eixo)
+        ax.legend(fontsize=8, loc="lower left")
+        ax.grid(True, alpha=0.3)
+        fig.tight_layout()
+        fig.savefig(os.path.join(dir_fig, "fig_betas.png"), dpi=200, bbox_inches="tight")
+        plt.close(fig)
 
     # ---------------- Figura: importância ----------------
     fig, axes = plt.subplots(2, 2, figsize=(12, 9))
@@ -434,25 +448,26 @@ def main():
     plt.close(fig)
 
     # ---------------- Números citados no texto ----------------
-    e = pr[pr.regressor == PRINCIPAL]
-    print(f"Principal: β (p.p.) {100 * e.beta.min():.3f} a {100 * e.beta.max():.3f}; "
-          f"p HAC {e.p_hac.min():.2f} a {e.p_hac.max():.2f}; R² máx {e.r2.max():.4f}")
-    b = rb[(rb.regressor == PRINCIPAL) & (rb.variante == "dois_niveis")]
-    print(f"λ do principal: {b.razao_media_beta.min():.2f} a {b.razao_media_beta.max():.2f}; "
-          f"λ ≤ 0 em {int((b.razao_media_beta <= 0).sum())} de {len(b)} células (blocos 30/60/90)")
-    for reg in REGS:
-        r = tcx.loc[(reg, "dois_niveis", 60)]
-        print(f"F2 {reg}: W = {r.W:.2f}, p = {r.p_wald:.3f}; max-|t| {r.p_max_t:.3f}; "
-              f"HAC {thx.loc[reg, 'p_wald']:.3f}; só 2º {tcx.loc[(reg, 'so_segundo_nivel', 60)].p_wald:.3f}")
-    print(f"F2 principal blocos 30/90: {tcx.loc[(PRINCIPAL, 'dois_niveis', 30)].p_wald:.3f} / "
-          f"{tcx.loc[(PRINCIPAL, 'dois_niveis', 90)].p_wald:.3f}")
-    g = f1[f1.regressor == PRINCIPAL]
-    for corte in ("fixo", "expansivo"):
-        gg = g[g.corte == corte]
-        print(f"F1 principal {corte}: p 3 coef {gg.p_3coef.min():.2f}–{gg.p_3coef.max():.2f}; "
-              f"p 2 coef {gg.p_2coef.min():.2f}–{gg.p_2coef.max():.2f}")
-    print(f"F1: {n_abaixo} de {len(f1)} células com p (3 coef.) < 0,0083:")
-    print(f1[f1.p_3coef < T11.BONFERRONI][["regressor", "corte", "h", "p_3coef"]].to_string(index=False))
+    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+        e = pr[pr.regressor == PRINCIPAL]
+        print(f"Principal: β (p.p.) {100 * e.beta.min():.3f} a {100 * e.beta.max():.3f}; "
+              f"p HAC {e.p_hac.min():.2f} a {e.p_hac.max():.2f}; R² máx {e.r2.max():.4f}")
+        b = rb[(rb.regressor == PRINCIPAL) & (rb.variante == "dois_niveis")]
+        print(f"λ do principal: {b.razao_media_beta.min():.2f} a {b.razao_media_beta.max():.2f}; "
+              f"λ ≤ 0 em {int((b.razao_media_beta <= 0).sum())} de {len(b)} células (blocos 30/60/90)")
+        for reg in REGS:
+            r = tcx.loc[(reg, "dois_niveis", 60)]
+            print(f"F2 {reg}: W = {r.W:.2f}, p = {r.p_wald:.3f}; max-|t| {r.p_max_t:.3f}; "
+                  f"HAC {thx.loc[reg, 'p_wald']:.3f}; só 2º {tcx.loc[(reg, 'so_segundo_nivel', 60)].p_wald:.3f}")
+        print(f"F2 principal blocos 30/90: {tcx.loc[(PRINCIPAL, 'dois_niveis', 30)].p_wald:.3f} / "
+              f"{tcx.loc[(PRINCIPAL, 'dois_niveis', 90)].p_wald:.3f}")
+        g = f1[f1.regressor == PRINCIPAL]
+        for corte in ("fixo", "expansivo"):
+            gg = g[g.corte == corte]
+            print(f"F1 principal {corte}: p 3 coef {gg.p_3coef.min():.2f}–{gg.p_3coef.max():.2f}; "
+                  f"p 2 coef {gg.p_2coef.min():.2f}–{gg.p_2coef.max():.2f}")
+        print(f"F1: {n_abaixo} de {len(f1)} células com p (3 coef.) < 0,0083:")
+        print(f1[f1.p_3coef < T11.BONFERRONI][["regressor", "corte", "h", "p_3coef"]].to_string(index=False))
     print("DM forma direta × f(X) − IV: floresta p = %.3f; Ridge p = %.3f; com regime × sem: p = %.3f; "
           "f(X) − IV × média histórica: p = %.3f" % (p_dm("floresta_direta", "floresta_rv_menos_iv"),
                                                     p_dm("Ridge_direto", "Ridge_rv_menos_iv"),
@@ -474,8 +489,9 @@ def main():
             print(f"  {var}: faixas de maior ganho {', '.join(f'{v:g}' for v in gg.faixa.head(4))}")
     print(f"Faixa do corte expansivo fora da amostra: {oos.corte_expansivo_vigente.min():.1f}–"
           f"{oos.corte_expansivo_vigente.max():.1f}")
-    print(f"Leitura B: R² {ar.r2_oos_vs_media_historica.min():.3f}–{ar.r2_oos_vs_media_historica.max():.3f}; "
-          f"CW p {ar.cw_p_unilateral.min():.2f}–{ar.cw_p_unilateral.max():.2f}; DM h=60 p {ar.loc[60, 'dm_p_bilateral']:.3f}")
+    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+        print(f"Leitura B: R² {ar.r2_oos_vs_media_historica.min():.3f}–{ar.r2_oos_vs_media_historica.max():.3f}; "
+              f"CW p {ar.cw_p_unilateral.min():.2f}–{ar.cw_p_unilateral.max():.2f}; DM h=60 p {ar.loc[60, 'dm_p_bilateral']:.3f}")
     print(f"Gravado em {dir_tab} e {dir_fig}")
 
 

@@ -24,6 +24,7 @@ import pandas as pd
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "code"))
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")
 import mcs_utils  # noqa: E402
 import previsao_bvrp_T5 as P  # noqa: E402
@@ -42,8 +43,8 @@ GRADES = {"floresta_aleatoria": [g for g in P.GRADE_RF if g["max_depth"] is None
 MCS_BLOCO, MCS_B, TOL = 60, 9999, 1e-9
 
 df = pd.read_csv(os.path.join(REPO, "data", "ml_dataset_T4.csv"), parse_dates=["date"]).sort_values("date").reset_index(drop=True)
-feats_arv = [c for c in df.columns if c not in ("date", P.ALVO)]
-feats_lin = [c for c in feats_arv if c != "vh_30d"]
+feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)
+assert set(feats_arv) | set(feats_lin) <= set(df.columns), (feats_arv, feats_lin)
 prev_t5 = pd.read_csv(os.path.join(REPO, "data", "previsoes_bvrp_T5.csv"), parse_dates=["date", "origem"])
 hip_t5 = pd.read_csv(os.path.join(REPO, "outputs", "T5", "hiperparametros_T5.csv"), parse_dates=["origem"])
 print(f"Grades restritas: floresta {len(GRADES['floresta_aleatoria'])} de {len(P.GRADE_RF)}; "

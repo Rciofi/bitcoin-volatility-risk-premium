@@ -84,6 +84,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import previsao_bvrp_T5 as P  # noqa: E402
 from hac_utils import mqo_newey_west, sensibilidade_defasagens  # noqa: E402
 from split_utils import gerar_divisoes  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "outputs", "T10")
@@ -329,8 +330,8 @@ def main():
 
     # bootstrap
     cols_t4 = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), nrows=1).columns
-    feats_arv = [c for c in cols_t4 if c not in ("date", P.ALVO)]       # 17, como no T5
-    feats_lin = [c for c in feats_arv if c != "vh_30d"]                # 16, como no T5
+    feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)   # como no T5
+    assert set(feats_arv) | set(feats_lin) <= set(cols_t4), (feats_arv, feats_lin)
     y = df[P.ALVO].to_numpy(float)
     R = df[[f"ret_fut_{h}d" for h in HS]].to_numpy(float)
     alfa_fixo = [_params(s) for s in hp[hp.modelo == "Ridge"].sort_values("origem").params]

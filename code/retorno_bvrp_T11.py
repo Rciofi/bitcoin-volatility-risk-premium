@@ -31,8 +31,9 @@ Etapas (--etapas; cada uma lê o que a anterior gravou):
                   coerente; max-|t| do bootstrap; versão HAC empilhada. Também
                   nas réplicas do T10 (outputs/T10/bootstrap_betas_T10.csv).
   quebras         importância (impureza e permutação fora da amostra), dependência
-                  parcial em vh_30d e iv_30d (padrão e coerente, com vrp_30d =
-                  vh_30d − iv_30d recalculado), limiares das árvores × corte do T9.
+                  parcial em vh_30d e iv_30d (padrão e coerente: no legado, vrp_30d =
+                  vh_30d − iv_30d recalculado; fora dele, bvrp_realizado_defasado =
+                  vh_30d − IV(t−30) acompanha a vh_30d), limiares das árvores × corte do T9.
   arvore_retorno  leitura B.
 
 Teste F conjunto (F2), na escala coerente do T10: com B* (réplicas × 6
@@ -71,6 +72,7 @@ import retorno_bvrp_T10 as T10  # noqa: E402
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
 from hac_utils import mqo_newey_west  # noqa: E402
 from split_utils import divisoes_validacao_cruzada, gerar_divisoes  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HS = T10.HS
@@ -94,7 +96,8 @@ LIMIAR_MAX_FEATURES_1 = 11
 # Com o alvo embaralhado, a floresta colapsa na média e "<= 0" falha por acaso
 # (pendências, seção 12).
 TOL_PLACEBO = 0.01
-VOLS = ["vh_30d", "vh_60d", "vh_90d", "vrp_30d"]   # painéis dos limiares (1:13:02: qual volatilidade importa)
+# painéis dos limiares (1:13:02: qual volatilidade importa); sem vrp_30d fora do legado
+VOLS = ["vh_30d", "vh_60d", "vh_90d", "vrp_30d"] if LEGADO else ["vh_10d", "vh_30d", "vh_60d", "vh_90d"]
 
 AZUL, LARANJA, CINZA = "#2b6cb0", "#d95f02", "#9aa5b1"   # par validado (skill dataviz, T1/T10)
 NOMES = {"floresta_rv_menos_iv": "Floresta, f(variáveis) − IV", "floresta_direta": "Floresta, direta",
@@ -110,8 +113,8 @@ def carregar():
     df, vt, prev_t5, hp_t5 = T10.carregar()
     df[ALVO_RV] = df[P.ALVO] + df["iv_30d"]     # = vh_30d(t+30) (test_T11, teste 1)
     cols_t4 = pd.read_csv(os.path.join(ROOT, "data", "ml_dataset_T4.csv"), nrows=1).columns
-    feats_arv = [c for c in cols_t4 if c not in ("date", P.ALVO)]   # 17
-    feats_lin = [c for c in feats_arv if c != "vh_30d"]            # 16
+    feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)
+    assert set(feats_arv) | set(feats_lin) <= set(cols_t4), (feats_arv, feats_lin)
     return df, vt, prev_t5, hp_t5, feats_arv, feats_lin
 
 
@@ -582,7 +585,15 @@ def etapa_quebras(df, prev_t5, hp_t5, feats_arv, args, out, saida):
     origens = gerar_divisoes(len(df), h=H_ALVO, janela="expansiva").origens
     X = df[feats_arv].to_numpy(float)
     bvrp = df[P.ALVO].to_numpy(float)
-    j_vh, j_iv, j_vrp = (feats_arv.index(c) for c in ("vh_30d", "iv_30d", "vrp_30d"))
+    j_vh, j_iv = feats_arv.index("vh_30d"), feats_arv.index("iv_30d")
+    j_dep = feats_arv.index("vrp_30d" if LEGADO else "bvrp_realizado_defasado")
+
+    def coerente(Xg, fundo, var):
+        """Recalcula a variável derivada da vh_30d (e da iv_30d, no legado) depois de fixar a grade."""
+        if LEGADO:
+            Xg[:, :, j_dep] = Xg[:, :, j_vh] - Xg[:, :, j_iv]
+        elif var in ("vh_30d", "ambas"):
+            Xg[:, :, j_dep] = fundo[None, :, j_dep] + (Xg[:, :, j_vh] - fundo[None, :, j_vh])
     n_rep, n_grade, n_fundo = (2, 10, 50) if args.rapido else (10, 40, 200)
     grades = {c: np.quantile(df[c], np.linspace(0.02, 0.98, n_grade)) for c in ("vh_30d", "iv_30d")}
     rng = np.random.default_rng(SEMENTE)
@@ -607,7 +618,7 @@ def etapa_quebras(df, prev_t5, hp_t5, feats_arv, args, out, saida):
                     Xg = np.repeat(fundo[None], n_grade, axis=0)          # grade x fundo x variáveis
                     Xg[:, :, j] = grades[var][:, None]
                     if versao == "coerente":
-                        Xg[:, :, j_vrp] = Xg[:, :, j_vh] - Xg[:, :, j_iv]
+                        coerente(Xg, fundo, var)
                     v = prever_bvrp(m, Xg.reshape(-1, X.shape[1]), forma, j_iv).reshape(n_grade, -1).mean(axis=1)
                     pdp.append(pd.DataFrame({"forma": forma, "versao": versao, "variavel": var,
                                              "origem": df.date[o.t], "valor": grades[var], "bvrp_previsto": v}))
@@ -640,7 +651,7 @@ def etapa_quebras(df, prev_t5, hp_t5, feats_arv, args, out, saida):
         Xg = np.repeat(fundo[None], g_vh.size, axis=0)
         Xg[:, :, j_vh] = g_vh.ravel()[:, None]
         Xg[:, :, j_iv] = g_iv.ravel()[:, None]
-        Xg[:, :, j_vrp] = Xg[:, :, j_vh] - Xg[:, :, j_iv]
+        coerente(Xg, fundo, "ambas")
         v = prever_bvrp(m, Xg.reshape(-1, X.shape[1]), forma, j_iv).reshape(g_vh.size, -1).mean(axis=1)
         pd2.append(pd.DataFrame({"forma": forma, "origem": df.date[o.t], "vh_30d": g_vh.ravel(),
                                  "iv_30d": g_iv.ravel(), "bvrp_previsto": v}))

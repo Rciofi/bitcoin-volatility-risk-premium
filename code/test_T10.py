@@ -12,7 +12,8 @@ test_T10.py — testes do T10 (retorno sobre o BVRP previsto) e do T12
      nível só reamostra datas do período fora da amostra; mesma semente ->
      mesma reamostragem.
   4. Alinhamento: o β principal de cada h é igual ao MQO de ret_fut_h(t) sobre
-     a previsão de t, montado à mão a partir dos arquivos.
+     a previsão de t, montado à mão a partir dos arquivos. Só no legado
+     (BVRP_LEGADO=1): outputs/T10 é o da v4.3, congelado; fora dele, pulado com aviso.
   5. Saídas: nº de reamostragens por variante (999 x 5 e 199) e T12 com
      N = 1.806 e h = 30.
   6. (a) O bootstrap só do 2º nível (previsões fixas) é centrado:
@@ -39,10 +40,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import retorno_bvrp_T10 as T  # noqa: E402
 from split_utils import gerar_divisoes  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES, LEGADO  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "T10"
-falhas = []
+falhas, pulados = [], []
+# outputs/T10 é o da v4.3 (lista anterior), congelado: o que compara as saídas do T10 com o BVRP previsto
+# atual só roda no modo legado (BVRP_LEGADO=1); fora dele é pulado com aviso.
+MOTIVO_T10 = "outputs/T10 congelado (v4.3, lista anterior); rode com BVRP_LEGADO=1"
 
 
 def check(cond, msg):
@@ -51,11 +56,14 @@ def check(cond, msg):
         falhas.append(msg)
 
 
+def pular(msg, motivo=MOTIVO_T10):
+    print(f"  SKIP  {msg} ({motivo})")
+    pulados.append(msg)
+
+
 df, vt, prev, hp = T.carregar()
 y = df[T.P.ALVO].to_numpy(float)
-cols = [c for c in df.columns if c not in ("date", T.P.ALVO) and not c.startswith(("ret_fut", "regime_alta"))]
-feats_arv = cols
-feats_lin = [c for c in cols if c != "vh_30d"]
+feats_arv, feats_lin = list(FEATURES_ARVORES), list(FEATURES_LINEARES)
 origens = gerar_divisoes(len(y), h=T.H_ALVO, janela="expansiva").origens
 
 print("1) Embargo")
@@ -105,6 +113,9 @@ pr = pd.read_csv(OUT / "principal_T10.csv")
 p = prev[prev.modelo == "Ridge"].set_index("date").previsao
 d = df.set_index("date").loc[p.index]
 for h in T.HS:
+    if not LEGADO:
+        pular(f"h = {h}: β = MQO de ret_fut_h(t) sobre a previsão de t")
+        continue
     Z = np.column_stack([np.ones(len(p)), p.to_numpy()])
     bh = np.linalg.lstsq(Z, d[f"ret_fut_{h}d"].to_numpy(), rcond=None)[0][1]
     check(abs(bh - pr[(pr.modelo == "Ridge") & (pr.h == h)].beta.iloc[0]) < 1e-12, f"h = {h}: β = MQO de ret_fut_h(t) sobre a previsão de t")
@@ -147,5 +158,6 @@ try:
 except AssertionError as e:
     check(False, f"resumo recalculado difere do gravado: {str(e).splitlines()[0]}")
 
-print("\nRESULTADO:", "TODOS OS TESTES PASSARAM" if not falhas else f"{len(falhas)} FALHA(S)")
+print("\nRESULTADO:", "TODOS OS TESTES PASSARAM" if not falhas else f"{len(falhas)} FALHA(S)",
+      f"({len(pulados)} pulado(s): {MOTIVO_T10})" if pulados else "")
 sys.exit(1 if falhas else 0)

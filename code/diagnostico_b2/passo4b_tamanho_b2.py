@@ -49,6 +49,8 @@ sys.path.insert(0, AQUI)
 from bootstrap_wald_b2 import SEMENTE, idx_circ  # noqa: E402
 from mc_rotacao_poder_b2 import p_mc, wald  # noqa: E402
 from passo4_horizontes_b2 import blocos, carregar, gs, ls  # noqa: E402
+from build_ml_dataset_T4 import LEGADO  # noqa: E402
+from hac_utils import mqo_newey_west  # noqa: E402
 
 HS_4B = (1, 60)
 R = 1000
@@ -140,9 +142,20 @@ def uma_replica(c, proc, h, rr, chave):
 
 
 def conferencia(df, feats, r, ridge, flor):
-    """h = 30 com as chaves do passo 3 ([SEMENTE, 5, id, ruído, ρ = 0]) reproduz as células gravadas."""
+    """Legado: h = 30 com as chaves do passo 3 ([SEMENTE, 5, id, ruído, ρ = 0]) reproduz as células
+    gravadas. Lista nova (o passo 3 não é refeito): W numpy × hac_utils nos dois desenhos q16, h = 30."""
     casos = montar(df, feats, r, ridge, flor, 30)
     conf = []
+    if not LEGADO:
+        for nome, d in (("q16_completa", df), ("q16_987", df.set_index("date").loc[ridge.index])):
+            Z, ZZi = casos[nome]["desenhos"]["q16"]
+            W, _ = wald(casos[nome]["y"], Z, [31], ZZi)
+            res = mqo_newey_west(d["R_log_30"].reset_index(drop=True), d[feats].reset_index(drop=True), h=30)
+            ws = float(np.squeeze(res.wald_test(np.eye(len(feats) + 1)[1:], use_f=False, scalar=True).statistic))
+            dif = abs(W[0] - ws)
+            conf.append({"item": f"{nome}, h = 30, L = 31: W numpy × hac_utils", "novo": W[0], "passo3": ws,
+                         "dif": dif, "bate": bool(dif <= 1e-8 * max(1.0, abs(ws)))})
+        return pd.DataFrame(conf)
     for nome, proc, arq in (("q1_ridge", "S1", "q1_R_log_S1_rho0000.csv"),
                             ("q16_987", "S3", "q16_987_S3_rho0000.csv"),
                             ("q16_completa", "S2", "q16_completa_S2_rho0000.csv")):

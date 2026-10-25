@@ -2,7 +2,7 @@
 publicar_B2.py — tabelas do B2 (Caps. 6 e 7 e apêndice) a partir de outputs/B2/, sem estimar nada
 
 Lê as cópias das saídas agregadas dos diagnósticos do B2 em outputs/B2/ e grava:
-  tables/retornos_linear/tab_wald_direto.tex       Wald direto nos 16 previsores, por h (Cap. 6)
+  tables/retornos_linear/tab_wald_direto.tex       Wald direto nos previsores lineares, por h (Cap. 6)
   tables/retornos_linear/tab_um_fator.tex          BVRP previsto como fator único (Cap. 6)
   tables/retornos_linear/tab_oos_retorno.tex       MQO e Ridge fora da amostra (Cap. 6)
   tables/retornos_nao_linear/tab_oos_floresta.tex  floresta aleatória direto no retorno (Cap. 7)
@@ -50,6 +50,9 @@ from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wald_utils import holm  # noqa: E402
+from build_ml_dataset_T4 import FEATURES_ARVORES, FEATURES_LINEARES  # noqa: E402
+
+NL, NA = len(FEATURES_LINEARES), len(FEATURES_ARVORES)   # previsores dos modelos lineares e da floresta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B2 = os.path.join(ROOT, "outputs", "B2")
@@ -60,7 +63,7 @@ MODELOS = {"Ridge": "Ridge", "floresta_aleatoria": "Floresta aleatória",
            "floresta_rv_menos_iv": r"Floresta, $\hat f(X_t)-\text{IV}_t$",
            "MQO": "MQO", "LASSO": "LASSO", "XGBoost": "XGBoost", "media_historica": "Média histórica",
            "proxy_retrospectiva": "HBVRP", "persistencia_viavel": "RBVRP defasado"}
-CASOS = {"q16_completa": "16 previsores, 1.776 datas", "q16_987": "16 previsores, 987 datas",
+CASOS = {"q16_completa": f"{NL} previsores, 1.776 datas", "q16_987": f"{NL} previsores, 987 datas",
          "q1_ridge": r"$\widehat{\text{BVRP}}$ do Ridge", "q1_floresta": r"$\widehat{\text{BVRP}}$ da floresta"}
 
 
@@ -311,10 +314,10 @@ def tab_wald_direto(d, raiz):
     cab = (r" & & & & & \multicolumn{3}{c}{Holm} \\ \cmidrule(lr){6-8}" "\n"
            r"$h$ & $W$ & $p_{\chi^2}$ & $p$ rotação & $p$ bootstrap & $p_{\chi^2}$ & $p$ rotação & $p$ bootstrap")
     nota = (r"$R^{\log}_{t,h} = \alpha_h + X_t'\beta_h + \varepsilon_{t+h}$, com $R^{\log}_{t,h}$ o log-retorno de "
-            r"$t$ a $t+h$ em pontos percentuais e $X_t$ as 16 variáveis explicativas: as 17 do "
-            r"Capítulo~\ref{chap:previsao_bvrp} menos a VH de 30 dias, colinear com o HBVRP e a IV. "
-            r"$H_0$: as 16 inclinações são nulas. $W$: Wald com erro-padrão HAC de Newey--West (núcleo de "
-            r"Bartlett, $h+1$ defasagens, sem correção de amostra pequena); $p_{\chi^2}$ pela $\chi^2(16)$. "
+            r"$t$ a $t+h$ em pontos percentuais e $X_t$ as " f"{NL} " r"variáveis explicativas do "
+            r"Capítulo~\ref{chap:previsao_bvrp}. "
+            r"$H_0$: as " f"{NL} " r"inclinações são nulas. $W$: Wald com erro-padrão HAC de Newey--West (núcleo de "
+            r"Bartlett, $h+1$ defasagens, sem correção de amostra pequena); $p_{\chi^2}$ pela $\chi^2(" f"{NL}" r")$. "
             r"Rotação: $W$ recalculado com $y$ deslocado circularmente em $k$ dias, $g_h \le k \le n - g_h$, "
             r"$g_h = \max(90, 3h)$. Bootstrap: pares $(X_t, y_t)$ em blocos circulares de $\max(30, 2h)$ dias, "
             r"1.999 reamostragens, centrado em $\hat\beta$. Holm sobre os seis horizontes. Entre horizontes: "
@@ -323,7 +326,7 @@ def tab_wald_direto(d, raiz):
             r"(Apêndice), o teste $\chi^2$ rejeita muito acima do nível nominal; por isso o painel C traz só a "
             r"rotação e o bootstrap.")
     gravar(os.path.join(raiz, "tables", "retornos_linear", "tab_wald_direto.tex"),
-           tabela("Retorno de $h$ dias sobre os 16 previsores: teste de Wald de significância conjunta, por horizonte.",
+           tabela(f"Retorno de $h$ dias sobre os {NL} previsores: teste de Wald de significância conjunta, por horizonte.",
                   "tab:retlin-wald-direto", "rrrrrrrr", cab, linhas, nota, tamanho=r"\footnotesize"))
 
 
@@ -382,7 +385,7 @@ def tab_oos_retorno(d, raiz):
            r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}" "\n"
            r"$h$ & $R^2_{\text{fora}}$ & $p$ CW & $p$ DM & $R^2_{\text{fora}}$ & $p$ CW & $p$ DM & "
            r"$R^2$ contra zero")
-    nota = (r"Previsão de $R^{\log}_{t,h}$ com as 16 variáveis explicativas nas 987 datas fora da amostra, 33 "
+    nota = (r"Previsão de $R^{\log}_{t,h}$ com as " f"{NL} " r"variáveis explicativas nas 987 datas fora da amostra, 33 "
             r"origens em janela expansiva, treino e validação cruzada com embargo $s \le t-h$. "
             r"$R^2_{\text{fora}}$ contra o modelo de referência, a média histórica dos alvos conhecidos na "
             r"origem. CW: Clark--West, unilateral; DM: Diebold--Mariano, bilateral; ambos com HAC de $h+1$ "
@@ -409,7 +412,7 @@ def tab_oos_floresta(d, raiz):
     cab = (r" & \multicolumn{2}{c}{$R^2_{\text{fora}}$} & & \multicolumn{2}{c}{$p$ DM} & & \\ "
            r"\cmidrule(lr){2-3}\cmidrule(lr){5-6}" "\n"
            r"$h$ & contra a média & contra zero & $p$ CW & contra a média & contra o Ridge & $R^2$ dentro & placebo")
-    nota = (r"$R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h}$, com uma floresta aleatória por horizonte e as 17 "
+    nota = (r"$R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h}$, com uma floresta aleatória por horizonte e as " f"{NA} "
             r"variáveis explicativas em nível; 500 árvores, hiperparâmetros por validação cruzada com embargo "
             r"$h$, 33 origens em janela expansiva, 987 datas fora da amostra. Modelo de referência: a média "
             r"histórica. CW: Clark--West, unilateral; DM: Diebold--Mariano, bilateral; ambos com HAC de $h+1$ "
@@ -443,7 +446,7 @@ def tab_tamanho_poder(d, raiz):
         checar(len(r) == 1, f"tamanho {caso} {proc} h = {h} {teste}")
         return float(r.rejeicao_5pct.iloc[0])
 
-    sigla = {"q16_completa": "P16-M", "q16_987": "P16-F", "q1_ridge": "FU-R", "q1_floresta": "FU-F"}
+    sigla = {"q16_completa": f"P{NL}-M", "q16_987": f"P{NL}-F", "q1_ridge": "FU-R", "q1_floresta": "FU-F"}
     linhas = [r"\multicolumn{11}{l}{\textit{Painel A: tamanho a 5\% ($\rho = 0$), $L = h+1$}} \\"]
     for caso in CASOS:
         for proc in ("S1", "S3"):
@@ -466,7 +469,7 @@ def tab_tamanho_poder(d, raiz):
     cab = (r" & & \multicolumn{3}{c}{$h = 1$} & \multicolumn{3}{c}{$h = 30$} & \multicolumn{3}{c}{$h = 60$} \\ "
            r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}" "\n"
            r"Caso & Ruído & $\chi^2$ & rot. & boot. & $\chi^2$ & rot. & boot. & $\chi^2$ & rot. & boot.")
-    nota = (r"Casos: P16-M, 16 previsores na amostra de modelagem (1.776 datas); P16-F, 16 previsores nas 987 "
+    nota = (f"Casos: P{NL}-M, {NL} previsores na amostra de modelagem (1.776 datas); P{NL}-F, {NL} previsores nas 987 "
             r"datas fora da amostra; FU-R e FU-F, fator único com o $\widehat{\text{BVRP}}$ do Ridge e da "
             r"floresta. rot.: rotação; boot.: bootstrap; $\chi^2$ aj.: $\chi^2$ com o valor crítico ajustado ao "
             r"tamanho. "
@@ -603,7 +606,7 @@ def tab_corr_e_u(d, raiz):
             r"sobreposição. "
             r"$e_t = \text{RBVRP}_t - \widehat{\text{BVRP}}_t$, o erro de previsão do RBVRP de cada modelo, e "
             r"$u_t$ a inovação de $R^{\log}_{t,30}$, nas 987 datas fora da amostra. A2 (principal): resíduo do MQO "
-            r"de $R^{\log}_{t,30}$ nas 16 variáveis explicativas; A1: resíduo da regressão de $R^{\log}_{t,30}$ na "
+            r"de $R^{\log}_{t,30}$ nas " f"{NL} " r"variáveis explicativas; A1: resíduo da regressão de $R^{\log}_{t,30}$ na "
             r"própria previsão; A3: $R^{\log}_{t,30}$ menos a média histórica fora da amostra; A4: $R^{\log}_{t,30}$ "
             r"menos a previsão do Ridge direto fora da amostra. EP HAC com 31 defasagens; IC HAC $=$ corr "
             r"$\pm 1{,}96$ EP. IC bootstrap: percentis de 9.999 reamostragens em blocos circulares de 60 dias, com "
