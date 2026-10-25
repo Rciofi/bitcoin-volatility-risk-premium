@@ -3,14 +3,14 @@
 
 Este capítulo testa se as variáveis disponíveis em $t$ preveem linearmente o
 retorno do Bitcoin nos $h$ dias seguintes. A análise principal regride o
-log-retorno diretamente nas 16 variáveis explicativas, com testes de
+log-retorno diretamente nas 15 variáveis explicativas, com testes de
 significância conjunta de tamanho controlado, e avalia o ganho de erro
 quadrático fora da amostra; o BVRP previsto entra como fator único, de forma
 complementar. Os testes não rejeitam a hipótese de que as variáveis não
 preveem o retorno em nenhum horizonte, e nenhum método linear supera a média
 histórica fora da amostra. O BVRP previsto pelo Ridge tem relação negativa com
-o retorno nos seis horizontes, com evidência fraca e frágil no horizonte de um
-dia. Com poder baixo, a falta de rejeição é ausência de evidência, e não
+o retorno nos seis horizontes, mas nenhum horizonte é significante depois do
+ajuste de Holm. Com poder baixo, a falta de rejeição é ausência de evidência, e não
 evidência de ausência de previsibilidade.
 
 % =========================================================
@@ -23,9 +23,8 @@ por MQO
 R^{\log}_{t,h} = \alpha_h + X_t'\beta_h + \varepsilon_{t+h},
 \]
 em que $R^{\log}_{t,h}$ é o log-retorno do Bitcoin de $t$ a $t+h$, em pontos
-percentuais, e $X_t$ reúne as 16 variáveis explicativas da
-Seção~\ref{sec:dados-variaveis}: as 17 do Capítulo~\ref{chap:previsao_bvrp}
-menos a volatilidade histórica de 30 dias, colinear com o HBVRP e a IV. O
+percentuais, e $X_t$ reúne as 15 variáveis explicativas da
+Seção~\ref{sec:dados-variaveis}, as mesmas do Capítulo~\ref{chap:previsao_bvrp}. O
 log-retorno de $h$ dias é exatamente a soma dos log-retornos diários, o que
 torna os horizontes comparáveis entre si; o retorno simples entra como ponte no
 apêndice. A regressão usa duas amostras: a de modelagem, com 1.776 datas, de
@@ -34,7 +33,7 @@ Capítulo~\ref{chap:previsao_bvrp}, de 21/06/2023 a 03/03/2026.
 
 A especificação é preditiva: $\beta_h$ mede a capacidade das variáveis
 conhecidas em $t$ de antecipar o retorno dos $h$ dias seguintes. A hipótese
-nula é $\beta_h = 0$, isto é, que as 16 variáveis não preveem, em conjunto, o
+nula é $\beta_h = 0$, isto é, que as 15 variáveis não preveem, em conjunto, o
 retorno. Os retornos de datas vizinhas se sobrepõem em $h-1$ dias, o que induz
 autocorrelação nos erros e reduz a informação efetiva da amostra: em $h = 60$,
 as 987 datas contêm só cerca de 16 períodos sem sobreposição.
@@ -43,17 +42,17 @@ as 987 datas contêm só cerca de 16 períodos sem sobreposição.
 \section{Inferência}
 \label{sec:retlin-inferencia}
 
-A estatística é o teste de Wald das 16 inclinações, $W$, com o erro-padrão
+A estatística é o teste de Wald das 15 inclinações, $W$, com o erro-padrão
 HAC de Newey--West da Seção~\ref{sec:met-inferencia}: núcleo de Bartlett com
 $h+1$ defasagens. É o equivalente robusto da estatística $F$: testa a mesma
 hipótese conjunta, com a matriz de covariância corrigida para a
-autocorrelação e a heterocedasticidade. Com 16 restrições e retornos
-sobrepostos, a distribuição $\chi^2(16)$ aproxima mal a de $W$. Nas simulações
+autocorrelação e a heterocedasticidade. Com 15 restrições e retornos
+sobrepostos, a distribuição $\chi^2(15)$ aproxima mal a de $W$. Nas simulações
 da Tabela~\ref{tab:apb2-tamanho-poder}, com as variáveis explicativas reais
 fixas e $y$ independente delas, o teste $\chi^2$ a 5\% rejeita a hipótese nula
-em 7,6\% a 11,6\% das réplicas em $h = 1$; em $h = 30$, em 25,9\% a 30,8\% na
-amostra de modelagem e em 48,5\% a 55,2\% nas 987 datas; e em $h = 60$, em
-33,0\% a 34,4\% e em 63,3\% a 65,9\%, respectivamente, conforme o ruído (S1,
+em 6,7\% a 11,4\% das réplicas em $h = 1$; em $h = 30$, em 25,8\% a 31,0\% na
+amostra de modelagem e em 48,7\% a 55,4\% nas 987 datas; e em $h = 60$, em
+31,9\% a 32,7\% e em 60,6\% a 64,8\%, respectivamente, conforme o ruído (S1,
 sorteio dos log-retornos diários reais, ou S3, blocos circulares).
 
 Por isso, a inferência usa dois testes alternativos. O primeiro é a rotação
@@ -61,26 +60,26 @@ circular de $y$, cujo tamanho fica próximo do nominal: $W$ recalculado com $y$
 deslocado em $k$ dias em relação a $X$, com $g_h \le k \le n - g_h$ e
 $g_h = \max(90, 3h)$; o valor-$p$ é a posição de $W$ entre os $W$ das
 rotações. A rotação preserva a dependência de $y$ e a de $X$ e rompe só a
-relação entre os dois. Seu tamanho a 5\% fica entre 4,4\% e 6,9\% em $h = 1$
-e $h = 30$ e entre 6,0\% e 10,3\% em $h = 60$ (8,0\% na amostra de modelagem
-com S3; 8,5\% e 10,3\% nas 987 datas com S1 e S3). A rotação testa a
+relação entre os dois. Seu tamanho a 5\% fica entre 4,3\% e 7,0\% em $h = 1$
+e $h = 30$ e entre 5,8\% e 9,9\% em $h = 60$ (8,4\% na amostra de modelagem
+com S3; 8,9\% e 9,9\% nas 987 datas com S1 e S3). A rotação testa a
 independência entre $y$ e $X$, hipótese mais forte que $\beta_h = 0$, e pode
 ter tamanho distorcido sob mudanças de regime de volatilidade, que tornam $y$
 não estacionário; o apêndice de tamanho e poder discute esse ponto. O segundo
 é o bootstrap de pares $(X_t, y_t)$ em blocos circulares \citep{politis1992circular} de $\max(30, 2h)$
 dias, com 1.999 reamostragens e $W^*$ centrado em $\hat\beta_h$, que não
-rejeita demais: seu tamanho fica perto do nominal em $h = 1$, de 4,1\% a 4,5\%
-nos 16 previsores, e é conservador em $h = 30$ e $h = 60$, de 0,2\% a 2,1\%.
+rejeita demais: seu tamanho fica perto do nominal em $h = 1$, de 4,2\% a 5,7\%
+nos 15 previsores, e é conservador em $h = 30$ e $h = 60$, de 0,1\% a 2,5\%.
 
 Como testamos seis horizontes, os valores-$p$ são ajustados pelo
 procedimento de Holm \citep{holm1979simple}, e o mínimo dos valores-$p$ da rotação entre os
 horizontes, com o mesmo deslocamento $k$ em todos eles, testa a hipótese nula
 nos seis de uma vez. O poder dos testes é baixo. Em $h = 30$, com ruído S1 e
-$R^2$ populacional de 5\%, a rotação detecta a relação em 50,6\% das réplicas
-na amostra de modelagem e em 30,4\% nas 987 datas; o $\chi^2$ com o valor
-crítico ajustado ao tamanho, em 49,8\% e 25,4\%; e o bootstrap, em 30,4\% e
-6,4\%. Com $R^2$ de 2\%, a rotação detecta a relação em 17\% a 23\% das
-réplicas (16,8\% nas 987 datas e 23,0\% na amostra de modelagem). As
+$R^2$ populacional de 5\%, a rotação detecta a relação em 50,2\% das réplicas
+na amostra de modelagem e em 31,8\% nas 987 datas; o $\chi^2$ com o valor
+crítico ajustado ao tamanho, em 49,6\% e 23,6\%; e o bootstrap, em 28,8\% e
+8,0\%. Com $R^2$ de 2\%, a rotação detecta a relação em 16\% a 22\% das
+réplicas (15,8\% nas 987 datas e 21,8\% na amostra de modelagem). As
 simulações não reproduzem a dependência entre a inovação do retorno e as
 inovações futuras das variáveis explicativas \citep{stambaugh1999}.
 
@@ -89,25 +88,28 @@ inovações futuras das variáveis explicativas \citep{stambaugh1999}.
 \label{sec:retlin-resultados}
 
 A Tabela~\ref{tab:retlin-wald-direto} apresenta os resultados. Na amostra de
-modelagem (painel A), nenhum teste rejeita a hipótese nula em nenhum
-horizonte: os valores-$p$ ficam entre 0,20 e 0,53 na rotação, entre 0,17 e
-0,61 no bootstrap e entre 0,06 e 0,27 no $\chi^2$. Nas 987 datas (painel B),
-o $\chi^2$ rejeita a 5\% em $h = 10$, 20 e 30 ($p = 0{,}047$, $0{,}048$ e
-$0{,}007$; o ajuste de Holm deixa só $h = 30$ abaixo de 5\%, com $0{,}039$).
-Esse teste, porém, rejeita em 48,5\% a 55,2\% das réplicas quando a hipótese
+modelagem (painel A), a rotação e o bootstrap não rejeitam a hipótese nula em
+nenhum horizonte: os valores-$p$ ficam entre 0,13 e 0,59 na rotação e entre
+0,10 e 0,64 no bootstrap. O $\chi^2$, de 0,04 a 0,34, rejeita a 5\% só em
+$h = 10$ ($p = 0{,}040$; ajustado por Holm, 0,243). O tamanho do $\chi^2$ não
+foi simulado em $h = 10$; em $h = 30$ ele fica em 25,8\% a 31,0\%, de modo que
+a rejeição nominal deve ser lida com cautela. Nas 987 datas (painel B),
+o $\chi^2$ rejeita a 5\% em $h = 10$, 20 e 30 ($p = 0{,}014$, $0{,}037$ e
+$0{,}006$; o ajuste de Holm deixa só $h = 30$ abaixo de 5\%, com $0{,}037$).
+Esse teste, porém, rejeita em 48,7\% a 55,4\% das réplicas quando a hipótese
 nula é verdadeira, nessa amostra e em $h = 30$, e a rejeição não é evidência
 de previsibilidade. O tamanho do $\chi^2$ não foi simulado em $h = 10$ e
 $h = 20$; o de $h = 30$ é indicativo. A rotação e o bootstrap, com tamanho
-controlado, não rejeitam: os valores-$p$ ficam entre 0,20 e 0,75 e entre 0,18
-e 0,78. O teste nos seis horizontes de uma vez também não rejeita
-($p = 0{,}49$ na amostra de modelagem, com o menor valor-$p$ em $h = 1$, e
-$p = 0{,}52$ nas 987 datas, em $h = 30$). Com $2h+1$ defasagens (painel C), os
-valores-$p$ ficam entre 0,12 e 0,84 na rotação e entre 0,13 e 0,84 no
+controlado, não rejeitam: os valores-$p$ ficam entre 0,18 e 0,73 e entre 0,23
+e 0,77. O teste nos seis horizontes de uma vez também não rejeita
+($p = 0{,}37$ na amostra de modelagem, com o menor valor-$p$ em $h = 1$, e
+$p = 0{,}48$ nas 987 datas, em $h = 30$). Com $2h+1$ defasagens (painel C), os
+valores-$p$ ficam entre 0,07 e 0,73 na rotação e entre 0,07 e 0,77 no
 bootstrap.
 
 \input{tables/retornos_linear/tab_wald_direto}
 
-Os testes com tamanho controlado não indicam que as 16 variáveis explicativas
+Os testes com tamanho controlado não indicam que as 15 variáveis explicativas
 prevejam, em conjunto, o log-retorno do Bitcoin em nenhum horizonte. Com o
 poder baixo da Seção~\ref{sec:retlin-inferencia}, essa falta de rejeição é
 ausência de evidência, e não evidência de ausência de previsibilidade.
@@ -122,22 +124,22 @@ de $R^{\log}_{t,h}$ com o do modelo de referência, a média histórica dos
 alvos conhecidos na origem, nas 33 origens da janela expansiva do
 Capítulo~\ref{chap:previsao_bvrp}, com o embargo $s \le t-h$ no treino e na
 validação cruzada. A Tabela~\ref{tab:retlin-oos} reporta o MQO e o Ridge com
-as 16 variáveis; o LASSO zera todos os coeficientes em todas as origens e
+as 15 variáveis; o LASSO zera todos os coeficientes em todas as origens e
 coincide com a média histórica.
 
 \input{tables/retornos_linear/tab_oos_retorno}
 
 Nenhum método linear supera a média histórica. O MQO tem $R^2_{\text{fora}}$
-de 0,0059 em $h = 1$ e negativo nos demais horizontes, de $-0{,}0026$ a
-$-0{,}1245$; o teste de Clark--West rejeita a 5\% só em $h = 1$
-($p = 0{,}031$), mas não depois do ajuste de Holm para os seis horizontes (o
-menor valor-$p$ ajustado é 0,189). O Ridge fica praticamente igual à média:
-seu $R^2_{\text{fora}}$ vai de $-0{,}0020$ a $0{,}0012$, porque a validação
+de 0,0059 em $h = 1$ e negativo nos demais horizontes, de $-0{,}0104$ a
+$-0{,}1227$; o teste de Clark--West rejeita a 5\% só em $h = 1$
+($p = 0{,}029$), mas não depois do ajuste de Holm para os seis horizontes (o
+menor valor-$p$ ajustado é 0,172). O Ridge fica praticamente igual à média:
+seu $R^2_{\text{fora}}$ vai de $-0{,}0032$ a $0{,}0011$, porque a validação
 cruzada escolhe a maior penalidade da grade em todas as origens a partir de
-$h = 5$ e em 10 das 33 em $h = 1$, e o
-Clark--West não rejeita em nenhum horizonte ($p$ de 0,082 a 0,729). O
-Diebold--Mariano também não distingue nenhum dos dois da média histórica
-($p \ge 0{,}165$). O Capítulo~\ref{chap:retornos_nao_linear} repete a
+$h = 5$ e em 13 das 33 em $h = 1$, e o
+Clark--West não rejeita em nenhum horizonte, nem a 10\% ($p$ de 0,116 a
+0,790). O Diebold--Mariano também não distingue nenhum dos dois da média
+histórica ($p \ge 0{,}166$). O Capítulo~\ref{chap:retornos_nao_linear} repete a
 comparação com a floresta aleatória.
 
 % =========================================================
@@ -158,41 +160,45 @@ forma $\hat f(X_t) - \text{IV}_t$.
 \input{tables/retornos_linear/tab_um_fator}
 
 Com o Ridge, $\hat\beta_h$ é negativo nos seis horizontes e cresce em módulo
-com $h$, de $-0{,}042$ em $h = 1$ a $-1{,}426$ em $h = 60$: um BVRP previsto
+com $h$, de $-0{,}036$ em $h = 1$ a $-1{,}278$ em $h = 60$: um BVRP previsto
 mais alto, isto é, um prêmio menor, antecede retornos menores, na direção de
-\citet{bollerslev2009expected}. A evidência é fraca e frágil. Só o horizonte
-de um dia fica abaixo de 5\% depois do ajuste de Holm, e só no bootstrap
-($p = 0{,}005$; ajustado, 0,030); a rotação, com tamanho próximo do nominal,
-não rejeita depois do ajuste ($p = 0{,}012$; ajustado, 0,074). Quando o BVRP
-previsto é tratado como regressor gerado, no bootstrap paramétrico da
-Seção~\ref{sec:apb2-regressor-gerado}, que dá um limite superior conservador
-para o erro-padrão, o horizonte de um dia deixa de ser significativo após o
-ajuste de Holm: o valor-$p$ é 0,072 (ajustado, 0,429) e, com o coeficiente
-padronizado, 0,024 (ajustado, 0,141), contra os valores ajustados de 0,074 na
-rotação e 0,030 no bootstrap. O bootstrap do
+\citet{bollerslev2009expected}. A evidência é fraca. Nos valores-$p$ nominais,
+a rotação fica abaixo de 5\% só em $h = 1$ ($p = 0{,}043$), e o bootstrap, em
+$h = 1$ e $h = 5$ ($0{,}013$ e $0{,}044$); depois do ajuste de Holm, nenhum
+horizonte fica abaixo de 5\% (em $h = 1$, 0,260 na rotação e 0,078 no
+bootstrap). Tratar o BVRP previsto como regressor gerado, no bootstrap
+paramétrico da Seção~\ref{sec:apb2-regressor-gerado}, que dá um limite
+superior conservador para o erro-padrão, não muda a conclusão: em $h = 1$, o
+valor-$p$ é 0,096 (ajustado, 0,576) e, com o coeficiente padronizado, 0,050
+(ajustado, 0,297), contra os valores ajustados de 0,260 na rotação e 0,078 no
+bootstrap. O bootstrap do
 fator único rejeita demais sob a hipótese nula: seu tamanho a 5\% vai de
-6,7\% a 8,2\% em $h = 1$ e de 7,3\% a 7,5\% em $h = 30$ com o Ridge, e de 8\%
-a 12\% em $h = 60$. O teste nos seis horizontes de uma vez dá $p = 0{,}073$
-com a rotação, e o resultado depende da janela de exclusão $g^*$ (0,061 com
-$g^* = 120$ e 0,015 com $g^* = 360$). Com a floresta aleatória, o coeficiente
-fica perto de zero e troca de sinal, e nenhum teste rejeita ($p \ge 0{,}64$).
+7,4\% a 7,5\% em $h = 1$ e de 7,5\% a 7,9\% em $h = 30$ com o Ridge, e de
+8,6\% a 11,3\% em $h = 60$. O teste nos seis horizontes de uma vez, com a
+rotação, dá $p = 0{,}134$ e $0{,}159$ com $g^*$ de 120 e 180, e $0{,}030$ com
+$g^* = 360$, abaixo de 5\% nominal; o resultado depende da janela de
+exclusão. Com a floresta aleatória, o
+coeficiente fica perto de zero e troca de sinal, e nenhum teste rejeita
+($p \ge 0{,}63$).
 
 A Tabela~\ref{tab:apb2-regime}, no apêndice, permite inclinações diferentes
 nos regimes de baixa e de alta volatilidade, em $h = 30$ e $h = 60$. A
 inclinação no regime de baixa tem evidência fraca com o corte fixo de
-$37{,}3\%$ a.a.: o valor-$p$ da rotação de Freedman--Lane \citep{freedman1983nonstochastic} é 0,027 em $h = 30$
-e 0,022 em $h = 60$, e o do bootstrap fica em 0,086 e 0,076. Com o corte
-reestimado em cada origem, não há evidência (Freedman--Lane 0,185 e 0,119;
-bootstrap 0,227 e 0,213). A inclinação no regime de alta não difere de zero
-em nenhum teste ($p \ge 0{,}20$), nem a diferença entre os regimes
-(Freedman--Lane de 0,101 a 0,300; bootstrap de 0,180 a 0,335). A diferença
-entre os regimes é, assim, sugestiva e frágil: depende da posição do corte.
+$37{,}3\%$ a.a.: o valor-$p$ nominal da rotação de Freedman--Lane \citep{freedman1983nonstochastic} é 0,009 em $h = 30$
+e 0,029 em $h = 60$, e o do bootstrap fica em 0,066 e 0,085. Com o corte
+reestimado em cada origem, não há evidência (Freedman--Lane 0,241 e 0,159;
+bootstrap 0,236 e 0,227). A inclinação no regime de alta não difere de zero
+em nenhum teste ($p \ge 0{,}24$), nem a diferença entre os regimes
+(Freedman--Lane de 0,072 a 0,314; bootstrap de 0,143 a 0,319). Esses
+valores-$p$ não são ajustados para os dois horizontes nem para os dois cortes.
+A diferença entre os regimes é, assim, sugestiva e frágil: depende da posição
+do corte.
 
 % =========================================================
 \section{Volatilidade histórica e implícita separadas}
 \label{sec:retlin-componentes}
 
-A última especificação substitui as 16 variáveis pelos dois componentes do
+A última especificação substitui as 15 variáveis pelos dois componentes do
 HBVRP observados em $t$, a volatilidade histórica dos 30 dias anteriores e a
 IV:
 \[
@@ -224,8 +230,9 @@ conjunto, o log-retorno do Bitcoin de 1 a 60 dias: os testes de significância c
 controlado não rejeitam em nenhum horizonte, nem nos seis de uma vez, e
 nenhum método linear supera a média histórica fora da amostra depois do
 ajuste para os seis horizontes. O BVRP previsto pelo Ridge tem relação
-negativa com o retorno nos seis horizontes, na direção da literatura, mas a
-evidência é fraca e frágil e se restringe ao horizonte de um dia. A diferença
+negativa com o retorno nos seis horizontes, na direção da literatura, mas
+nenhum horizonte é significante depois do ajuste de Holm, nem com o BVRP
+previsto tratado como dado nem como regressor gerado. A diferença
 entre os regimes de volatilidade depende da posição do corte. Com cerca de 33
 observações independentes fora da amostra, os testes têm pouco poder: a falta
 de rejeição é ausência de evidência, e não evidência de ausência de
