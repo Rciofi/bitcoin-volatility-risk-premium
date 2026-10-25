@@ -25,11 +25,12 @@ cuja média histórica da VH não está gravada), a regressão principal, o F1, 
 resumo do bootstrap, o F2 (de bootstrap_betas_T11.csv) e o HAC empilhado, e
 confere com os CSVs de outputs/T11.
 
-Com a lista atual de variáveis (sem BVRP_LEGADO=1), as etapas retorno, conjunto e arvore_retorno do T11
-continuam as da v4.3: a regressão principal, o F1, o bootstrap, o F2, o HAC empilhado, as tabelas
-tab_principal, tab_robustez, tab_conjunto, tab_regime e tab_arvore_retorno e a fig_betas só são
-conferidos e gravados no modo legado. No modo atual saem a conferência de R² e Clark–West,
-tab_previsao_formas, tab_retorno_regime, tab_sinal e as figuras de importância, cortes e dependência parcial.
+Com a lista atual de variáveis (sem BVRP_LEGADO=1), as etapas retorno e conjunto do T11 continuam as da
+v4.3: a regressão principal, o F1, o bootstrap, o F2, o HAC empilhado, as tabelas tab_principal,
+tab_robustez, tab_conjunto e tab_regime e a fig_betas só são conferidos e gravados no modo legado. No modo
+atual saem a conferência de R² e Clark–West, tab_previsao_formas, tab_arvore_retorno (etapa arvore_retorno
+refeita com as 15 variáveis; fora do texto), tab_retorno_regime, tab_sinal e as figuras de importância,
+cortes e dependência parcial.
 
 Uso:  python code/publicar_cap7.py [--raiz DIR]
       --raiz: onde gravar tables/ e figs/ (padrão: a raiz do repositório)
@@ -186,7 +187,7 @@ def main():
                      f"R² {janela} {m}")
             conferir(abs(clark_west(y, p, ref, h=T11.H_ALVO)["cw_p_unilateral"]
                          - met.loc[(janela, m), "cw_p_unilateral_vs_media_historica"]) < TOL, f"CW {janela} {m}")
-    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+    if LEGADO:   # etapas retorno e conjunto do T11: as da v4.3, fora do texto (ver Apêndice D)
         regs = T11.regressores(prev_t11, prev_t5)
         pr_n = T11.principal(df, regs)
         conferir_df(pr_n, pr, ["regressor", "h"], ["beta", "ep_hac", "p_hac", "r2"], "principal")
@@ -204,7 +205,7 @@ def main():
         print("Conferência: R², Clark–West, regressões, F1, bootstrap, F2 e HAC empilhado batem com outputs/T11.")
     else:
         print("Conferência: R² e Clark–West batem com outputs/T11; regressões, F1, bootstrap, F2 e HAC "
-              "empilhado só no modo legado (etapas retorno, conjunto e arvore_retorno da v4.3).")
+              "empilhado só no modo legado (etapas retorno e conjunto da v4.3).")
 
     # ---------------- Previsão do BVRP nas duas formas ----------------
     linhas = []
@@ -227,7 +228,7 @@ def main():
                   "lrrrrr", r"Modelo & $R^2_{\text{fora}}$ & $R^2_{\text{fora}}$ (móvel) & $p$ (CW) & "
                   r"Negativas & BVRP $> 0$", linhas, nota))
 
-    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+    if LEGADO:   # etapas retorno e conjunto do T11: as da v4.3, fora do texto (ver Apêndice D)
         # ---------------- Tabela principal ----------------
         e = pr[pr.regressor == PRINCIPAL].set_index("h")
         b = rb[(rb.regressor == PRINCIPAL) & (rb.variante == "dois_niveis") & (rb.bloco == 60)].set_index("h")
@@ -307,16 +308,16 @@ def main():
                tabela("Teste de significância conjunta por horizonte, com o regime de volatilidade.", "tab:retnl-regime",
                       "rrrrrrr", cab, linhas, nota))
 
-        # ---------------- Floresta direto no retorno ----------------
-        linhas = [rf"{h} & {fmt(ar.loc[h, 'r2_oos_vs_media_historica'])} & {fmt_p(ar.loc[h, 'cw_p_unilateral'])} & "
-                  rf"{fmt_p(ar.loc[h, 'dm_p_bilateral'])} & {fmt(ar.loc[h, 'r2_dentro_amostra_media'], 2)} \\" for h in HS]
-        nota = (r"$R_{t+h} = g_h(X_t) + \varepsilon_{t+h}$, com $g_h$ uma floresta aleatória por horizonte, as mesmas "
-                r"variáveis, origens e janela expansiva, e embargo de $h$ dias; 987 previsões. $R^2_{\text{fora}}$ "
-                r"contra a média histórica do retorno; Clark--West unilateral e Diebold--Mariano bilateral contra a "
-                r"média histórica, com HAC de $h+1$ defasagens. $R^2$ dentro: média nas 33 origens.")
-        gravar(os.path.join(dir_tab, "tab_arvore_retorno.tex"),
-               tabela("Floresta aleatória direto no retorno futuro.", "tab:retnl-arvore-retorno", "rrrrr",
-                      r"$h$ & $R^2_{\text{fora}}$ & $p$ (CW) & $p$ (DM) & $R^2$ dentro", linhas, nota))
+    # ---------------- Floresta direto no retorno (etapa arvore_retorno; fora do texto) ----------------
+    linhas = [rf"{h} & {fmt(ar.loc[h, 'r2_oos_vs_media_historica'])} & {fmt_p(ar.loc[h, 'cw_p_unilateral'])} & "
+              rf"{fmt_p(ar.loc[h, 'dm_p_bilateral'])} & {fmt(ar.loc[h, 'r2_dentro_amostra_media'], 2)} \\" for h in HS]
+    nota = (r"$R_{t+h} = g_h(X_t) + \varepsilon_{t+h}$, com $g_h$ uma floresta aleatória por horizonte, as mesmas "
+            r"variáveis, origens e janela expansiva, e embargo de $h$ dias; 987 previsões. $R^2_{\text{fora}}$ "
+            r"contra a média histórica do retorno; Clark--West unilateral e Diebold--Mariano bilateral contra a "
+            r"média histórica, com HAC de $h+1$ defasagens. $R^2$ dentro: média nas 33 origens.")
+    gravar(os.path.join(dir_tab, "tab_arvore_retorno.tex"),
+           tabela("Floresta aleatória direto no retorno futuro.", "tab:retnl-arvore-retorno", "rrrrr",
+                  r"$h$ & $R^2_{\text{fora}}$ & $p$ (CW) & $p$ (DM) & $R^2$ dentro", linhas, nota))
 
     # ---------------- Retorno futuro por regime ----------------
     linhas = []
@@ -363,7 +364,7 @@ def main():
            tabela("BVRP e variação da IV pelo sinal do retorno do dia.", "tab:retnl-sinal", "lrrrr",
                   r"Variável & $r_t > 0$ & $r_t < 0$ & Diferença & $p$", linhas, nota))
 
-    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+    if LEGADO:   # etapas retorno e conjunto do T11: as da v4.3, fora do texto (ver Apêndice D)
         # ---------------- Figura: β por h ----------------
         fig, ax = plt.subplots(figsize=(9, 4.6))
         x = np.arange(len(HS))
@@ -448,7 +449,7 @@ def main():
     plt.close(fig)
 
     # ---------------- Números citados no texto ----------------
-    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
+    if LEGADO:   # etapas retorno e conjunto do T11: as da v4.3, fora do texto (ver Apêndice D)
         e = pr[pr.regressor == PRINCIPAL]
         print(f"Principal: β (p.p.) {100 * e.beta.min():.3f} a {100 * e.beta.max():.3f}; "
               f"p HAC {e.p_hac.min():.2f} a {e.p_hac.max():.2f}; R² máx {e.r2.max():.4f}")
@@ -489,9 +490,8 @@ def main():
             print(f"  {var}: faixas de maior ganho {', '.join(f'{v:g}' for v in gg.faixa.head(4))}")
     print(f"Faixa do corte expansivo fora da amostra: {oos.corte_expansivo_vigente.min():.1f}–"
           f"{oos.corte_expansivo_vigente.max():.1f}")
-    if LEGADO:   # etapas retorno, conjunto e arvore_retorno do T11: as da v4.3, fora do texto (ver Apêndice D)
-        print(f"Leitura B: R² {ar.r2_oos_vs_media_historica.min():.3f}–{ar.r2_oos_vs_media_historica.max():.3f}; "
-              f"CW p {ar.cw_p_unilateral.min():.2f}–{ar.cw_p_unilateral.max():.2f}; DM h=60 p {ar.loc[60, 'dm_p_bilateral']:.3f}")
+    print(f"Leitura B: R² {ar.r2_oos_vs_media_historica.min():.3f}–{ar.r2_oos_vs_media_historica.max():.3f}; "
+          f"CW p {ar.cw_p_unilateral.min():.2f}–{ar.cw_p_unilateral.max():.2f}; DM h=60 p {ar.loc[60, 'dm_p_bilateral']:.3f}")
     print(f"Gravado em {dir_tab} e {dir_fig}")
 
 

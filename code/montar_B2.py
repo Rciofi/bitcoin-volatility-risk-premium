@@ -12,8 +12,8 @@ Origens (uma linha da procedência por cópia, na ordem da procedência anterior
                                         sanidade_floresta_h1 (de sanidade_protocolo_h1.csv), conferencia_etapa_a
   passo 4b  20261024_204038_passo4b     tamanho_4b, conferencia_4b
   passo 5   20261025_105612_passo5      componentes_*, regime_*, conferencia_passo5      (refeito)
-  passo 6   20261022_144959_passo6      ponte_* e conferencia_passo6: CONGELADO (v4.3); as 6 linhas são
-                                        copiadas da procedência anterior, depois de conferidas
+  passo 6   P6 (pasta nova do passo 6)  ponte_* e conferencia_passo6 (refeito com o 4B novo e a leitura B
+                                        do T11 refeita com as 15 variáveis)
   passo 7   20261024_200706_passo7      regressor_gerado_*, ponte_ridge (com previo_a_dp)
   passo 8   20261024_134833_passo8      sens_profundidade_*
 
@@ -86,10 +86,13 @@ P1, P2, P3 = f"{D}/20261024_174134", f"{D}/20261025_105332_passo2", f"{D}/202610
 P4, PB, P4b = f"{D}/20261025_105434_passo4", f"{D}/20261024_174603_passo4B", f"{D}/20261024_204038_passo4b"
 P4A_LIDA = f"{D}/20261024_174335_passo4"           # Etapa A que o 4B leu (idêntica à P4, tolerância 1e-9)
 P5, P7, P8 = f"{D}/20261025_105612_passo5", f"{D}/20261024_200706_passo7", f"{D}/20261024_134833_passo8"
+P6 = f"{D}/20261025_191331_passo6"                 # passo 6 refeito (4B novo e leitura B do T11 com 15 variáveis)
+assert "AAAAMMDD" not in P6, "P6 ainda não foi preenchida"
+T11_ARV = "outputs/T11"                            # leitura B do T11 refeita (etapa arvore_retorno, 15 variáveis)
 S = {k: f"code/diagnostico_b2/{v}.py" for k, v in {
     "p1": "diagnostico_b2", "p2": "bootstrap_wald_b2", "p3": "mc_rotacao_poder_b2", "p4": "passo4_horizontes_b2",
     "pB": "passo4_floresta_b2", "p4b": "passo4b_tamanho_b2", "p5": "passo5_componentes_regime_b2",
-    "p7": "passo7_regressor_gerado_b2", "p8": "passo8_profundidade_arvores_b2"}.items()}
+    "p6": "passo6_ponte_retorno_b2", "p7": "passo7_regressor_gerado_b2", "p8": "passo8_profundidade_arvores_b2"}.items()}
 soma = lambda p, col="segundos": round(float(pd.read_csv(p)[col].sum()), 1)  # noqa: E731
 total = lambda p: round(float(pd.read_csv(p).set_index("etapa").segundos.get("total", pd.read_csv(p).segundos.sum())), 1)  # noqa: E731
 meta = {
@@ -128,6 +131,10 @@ meta = {
                nucleos=16, segundos=total(f"{P5}/tempo.csv"),
                semente="componentes default_rng([20261020, 6, h, bloco, pedaço]); regime default_rng([20261020, 5, corte, h, bloco, pedaço]) (as do passo 4)",
                conferencia=f"conferencia.csv do passo 5: {n_bate(f'{P5}/conferencia.csv')} itens verdadeiros", ambiente=AMB),
+    "p6": dict(script=S["p6"], comandos=f"BVRP_T11_ARVORE={T11_ARV} BVRP_PASSO4B={PB} python {S['p6']}",
+               execucao="2026-10-25 19:13:27",
+               nucleos=1, segundos=segundos_de(P6), semente="sem aleatoriedade (lê previsões gravadas; não reestima florestas)",
+               conferencia=f"conferencia.csv do passo 6: {n_bate(f'{P6}/conferencia.csv')} itens verdadeiros", ambiente=AMB),
     "p7": dict(script=S["p7"],
                comandos=(f"python {S['p7']} (na cadeia, sem argumentos: --B 1999 e --B-floresta 499 são os padrões do "
                          f"script) | python {S['p7']} --previo --out {P7} --celulas ridge_fixo_bic,ridge_fixo_p29,"
@@ -141,8 +148,9 @@ meta = {
                conferencia=f"sanidade.csv do passo 8: {n_dif(f'{P8}/sanidade.csv')} itens com |dif| <= 1e-9",
                ambiente=AMB_ML + "; xgboost 3.2.0"),
 }
+assert all("PREENCHER" not in str(v) for v in meta["p6"].values()), "execução do passo 6 ainda não foi preenchida"
 NOTA_4A = f"; Etapa A lida pelo 4B: {P4A_LIDA}, idêntica a {P4} (tolerância 1e-9)"
-# (cópia em B2, origem, passo, observação); "p6" = linha congelada, copiada da procedência anterior
+# (cópia em B2, origem, passo, observação)
 copias = [
     ("holm_B2.csv", f"{P4}/holm.csv", "p4", "p e Holm por desenho, h e L (variante principal)"),
     ("entre_horizontes_B2.csv", f"{P4}/entre_horizontes.csv", "p4", "min-p (principal) e max W entre horizontes; linha sensibilidade_g*"),
@@ -169,12 +177,12 @@ copias = [
     ("regime_testes_B2.csv", f"{P5}/regime_testes.csv", "p5", None),
     ("regime_coeficientes_B2.csv", f"{P5}/regime_coeficientes.csv", "p5", None),
     ("conferencia_passo5_B2.csv", f"{P5}/conferencia.csv", "p5", None),
-    ("ponte_dois_retornos_B2.csv", None, "p6", None),
-    ("ponte_conversao_B2.csv", None, "p6", None),
-    ("ponte_concentracao_h60_B2.csv", None, "p6", None),
-    ("ponte_maiores_retornos_h60_B2.csv", None, "p6", None),
-    ("ponte_hiperparametros_B2.csv", None, "p6", None),
-    ("conferencia_passo6_B2.csv", None, "p6", None),
+    ("ponte_dois_retornos_B2.csv", f"{P6}/dois_retornos.csv", "p6", None),
+    ("ponte_conversao_B2.csv", f"{P6}/conversao.csv", "p6", None),
+    ("ponte_concentracao_h60_B2.csv", f"{P6}/concentracao_h60.csv", "p6", None),
+    ("ponte_maiores_retornos_h60_B2.csv", f"{P6}/maiores_retornos_h60.csv", "p6", None),
+    ("ponte_hiperparametros_B2.csv", f"{P6}/hiperparametros.csv", "p6", None),
+    ("conferencia_passo6_B2.csv", f"{P6}/conferencia.csv", "p6", None),
     ("regressor_gerado_atenuacao_B2.csv", f"{P7}/atenuacao.csv", "p7", None),
     ("regressor_gerado_ar_B2.csv", f"{P7}/ar.csv", "p7", None),
     ("regressor_gerado_verdade_B2.csv", f"{P7}/verdade.csv", "p7", None),
@@ -193,13 +201,6 @@ assert [f"{B2}/{a}" for a, *_ in copias] == list(antiga.index), "lista de cópia
 linhas = []
 for arq, origem, passo, obs in copias:
     dst = f"{B2}/{arq}"
-    if passo == "p6":                                         # congelado: a linha anterior, conferida
-        r = antiga.loc[dst]
-        assert sha(dst) == r.sha256_conteudo_lf == sha(r.origem), dst
-        assert blob(r.commit_origem, r.origem) == blob("HEAD", r.origem), f"origem mudou: {r.origem}"
-        assert blob(r.commit_origem, r.script) == blob("HEAD", r.script), f"script mudou: {r.script}"
-        linhas.append({"arquivo": dst, **r.to_dict()})
-        continue
     m = meta[passo]
     commit = git("log", "-1", "--format=%H", "--", origem)
     assert commit, f"origem não commitada: {origem}"
@@ -220,13 +221,12 @@ for arq, origem, passo, obs in copias:
                    "semente": m["semente"], "conferencia": m["conferencia"], "ambiente": m["ambiente"], "observacao": obs})
 proc = pd.DataFrame(linhas)[COLS]
 
-# 2. Backup de outputs/B2 e gravação (as cópias do passo 6 ficam como estão)
+# 2. Backup de outputs/B2 e gravação
 assert not os.path.exists(BACKUP), f"backup já existe: {BACKUP}"
 shutil.copytree(B2, BACKUP)
-for (arq, origem, passo, _), x in zip(copias, linhas):
-    if passo != "p6":
-        with open(f"{B2}/{arq}", "wb") as fh:
-            fh.write(lf(origem))
+for arq, origem, _, _ in copias:
+    with open(f"{B2}/{arq}", "wb") as fh:
+        fh.write(lf(origem))
 proc.to_csv(f"{B2}/procedencia_B2.csv", index=False, lineterminator="\n")
 
 # 3. Releitura
