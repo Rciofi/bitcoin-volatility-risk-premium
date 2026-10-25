@@ -19,6 +19,11 @@ mesmo para o R² com regime contra outputs/T9/metricas_interacao_T9.csv; e
 confere a contagem de escolhas e de origens no limite da grade com
 outputs/T5/limites_grade_T5.csv. Imprime os números citados no texto.
 
+Colinearidade: grava em <raiz>/outputs/T5/colinearidade_T5.csv o VIF de cada uma das 15
+variáveis (FEATURES_LINEARES) na amostra de modelagem (N = 1.776) e, na última linha
+(variavel = numero_de_condicao), o número de condição das variáveis padronizadas,
+sqrt(lambda_max / lambda_min) da matriz de correlação.
+
 Uso:  python code/publicar_cap5.py [--raiz DIR]
       --raiz: onde gravar tables/ e figs/ (padrão: a raiz do repositório)
 """
@@ -105,6 +110,17 @@ def tabela(legenda, rotulo, colunas, cabecalho, linhas, nota, tamanho=r"\small")
     corpo += [r"\bottomrule", r"\end{tabular}", r"\par\smallskip",
               rf"\parbox{{0.95\linewidth}}{{\footnotesize\textit{{Nota}}: {nota}}}", r"\end{table}", ""]
     return "\n".join(corpo)
+
+
+def colinearidade(X):
+    """VIF de cada variável (diagonal da inversa da matriz de correlação) e número de condição das
+    variáveis padronizadas (raiz da razão entre o maior e o menor autovalor da mesma matriz)."""
+    R = np.corrcoef(X.to_numpy(float), rowvar=False)
+    vif = pd.DataFrame({"variavel": X.columns, "vif": np.diag(np.linalg.inv(R))})
+    ev = np.linalg.eigvalsh(R)
+    cond = float(np.sqrt(ev.max() / ev.min()))
+    return pd.concat([vif.sort_values("vif", ascending=False),
+                      pd.DataFrame({"variavel": ["numero_de_condicao"], "vif": [cond]})], ignore_index=True)
 
 
 def conferir(cond, msg):
@@ -369,6 +385,14 @@ def main():
         s = mcs.loc[j].sort_values("ordem_eliminacao")
         print(f"MCS ({j}, T_max, bloco {MCS_BLOCO}): " + "; ".join(f"{m} {p:.4f}" for m, p in s.p_mcs.items()))
     print(f"Placebo, medianas: {pla.r2_placebo_mediana.min():.4f} a {pla.r2_placebo_mediana.max():.4f}")
+    col = colinearidade(df[list(FEATURES_LINEARES)])
+    conferir(len(df) == 1776 and not df[list(FEATURES_LINEARES)].isna().any().any(), "colinearidade: amostra de modelagem")
+    dir_out = os.path.join(args.raiz, "outputs", "T5")
+    os.makedirs(dir_out, exist_ok=True)
+    col.to_csv(os.path.join(dir_out, "colinearidade_T5.csv"), index=False, lineterminator="\n")
+    v = col.set_index("variavel").vif
+    print(f"Colinearidade (N = {len(df)}): VIF vh_30d {v['vh_30d']:.1f}; iv_30d {v['iv_30d']:.1f}; maior VIF {v.drop('numero_de_condicao').idxmax()}; "
+          f"número de condição {v['numero_de_condicao']:.1f}")
     print(f"Gravado em {dir_tab} e {dir_fig}")
 
 
