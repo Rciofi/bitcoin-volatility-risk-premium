@@ -283,7 +283,7 @@ def p_de(h_df, desenho, h, L_regra, teste, col="p"):
 
 def linha_entre(eh, desenho, ncol):
     r = eh[(eh.desenho == desenho) & (eh.L_regra == "h+1") & (eh.variante == "principal")].iloc[0]
-    hs = " e ".join(str(r.h_do_min_p).split(","))
+    hs = " e ".join(str(int(float(x))) for x in str(r.h_do_min_p).split(","))   # "1", 1.0 ou "1,60" (empate)
     return (rf"\multicolumn{{{ncol}}}{{l}}{{\textit{{Entre horizontes (rotação, $g^* = 180$)}}: mín.\ $p$ em "
             rf"$h = {hs}$, $p$ = {fmt(r.p_min_p, 3)}; máx.\ $W$ em $h = {int(r.h_do_max_W)}$, "
             rf"$p$ = {fmt(r.p_max_W, 3)}}} \\")
