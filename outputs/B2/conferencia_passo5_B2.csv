@@ -29,23 +29,23 @@ item,valor,referencia,dif,bate
 (i) h = 60: p_vh = T10,0.5138272558806334,0.5138272558806507,1.7319479184152442e-14,True
 (i) h = 60: p_iv = T10,0.9274106248314516,0.927410624831426,2.5646151868841116e-14,True
 (i) h = 60: p_soma = T10,0.551337186069189,0.5513371860691766,1.2434497875801753e-14,True
-"(ii) regime fixo, h = 30: W de γ = passo 4",4.042767971545731,4.042767971545731,0.0,True
-"(ii) regime fixo, h = 30: p chi2 de γ = passo 4",0.044361004986070145,0.0443610049860701,4.163336342344337e-17,True
-"(ii) regime fixo, h = 30: p rotacao_freedman_lane de γ = passo 4",0.10135970333745364,0.1013597033374536,4.163336342344337e-17,True
-"(ii) regime fixo, h = 30: p bootstrap de γ = passo 4",0.18,0.18,0.0,True
-"(ii) regime fixo, h = 60: W de γ = passo 4",4.101823450023898,4.101823450023898,0.0,True
-"(ii) regime fixo, h = 60: p chi2 de γ = passo 4",0.04283699010700017,0.0428369901070001,6.938893903907228e-17,True
-"(ii) regime fixo, h = 60: p rotacao_freedman_lane de γ = passo 4",0.15580286168521462,0.1558028616852146,2.7755575615628914e-17,True
-"(ii) regime fixo, h = 60: p bootstrap de γ = passo 4",0.188,0.188,0.0,True
-"(ii) regime expansivo, h = 30: W de γ = passo 4",2.3031513702344926,2.303151370234493,4.440892098500626e-16,True
-"(ii) regime expansivo, h = 30: p chi2 de γ = passo 4",0.1291118088121061,0.1291118088121061,0.0,True
-"(ii) regime expansivo, h = 30: p rotacao_freedman_lane de γ = passo 4",0.3003708281829419,0.3003708281829419,0.0,True
-"(ii) regime expansivo, h = 30: p bootstrap de γ = passo 4",0.3135,0.3135,0.0,True
-"(ii) regime expansivo, h = 60: W de γ = passo 4",2.8625101836677582,2.8625101836677582,0.0,True
-"(ii) regime expansivo, h = 60: p chi2 de γ = passo 4",0.09066591138653314,0.0906659113865331,4.163336342344337e-17,True
-"(ii) regime expansivo, h = 60: p rotacao_freedman_lane de γ = passo 4",0.2368839427662957,0.2368839427662957,0.0,True
-"(ii) regime expansivo, h = 60: p bootstrap de γ = passo 4",0.335,0.335,0.0,True
-"(iii) regime fixo, h = 30: W de β + γ = t² statsmodels",0.6990610748383863,0.6990610748383833,2.9976021664879227e-15,True
+"(ii) regime fixo, h = 30: W de γ = passo 4",4.73703644772717,4.73703644772717,0.0,True
+"(ii) regime fixo, h = 30: p chi2 de γ = passo 4",0.029519880798430147,0.0295198807984301,4.5102810375396984e-17,True
+"(ii) regime fixo, h = 30: p rotacao_freedman_lane de γ = passo 4",0.07169344870210136,0.0716934487021013,5.551115123125783e-17,True
+"(ii) regime fixo, h = 30: p bootstrap de γ = passo 4",0.143,0.143,0.0,True
+"(ii) regime fixo, h = 60: W de γ = passo 4",4.4260540638504615,4.4260540638504615,0.0,True
+"(ii) regime fixo, h = 60: p chi2 de γ = passo 4",0.035394245422168194,0.0353942454221681,9.71445146547012e-17,True
+"(ii) regime fixo, h = 60: p rotacao_freedman_lane de γ = passo 4",0.13036565977742448,0.1303656597774244,8.326672684688674e-17,True
+"(ii) regime fixo, h = 60: p bootstrap de γ = passo 4",0.19,0.19,0.0,True
+"(ii) regime expansivo, h = 30: W de γ = passo 4",2.5721619309550214,2.572161930955021,4.440892098500626e-16,True
+"(ii) regime expansivo, h = 30: p chi2 de γ = passo 4",0.10875900449899858,0.1087590044989985,8.326672684688674e-17,True
+"(ii) regime expansivo, h = 30: p rotacao_freedman_lane de γ = passo 4",0.31396786155747836,0.3139678615574783,5.551115123125783e-17,True
+"(ii) regime expansivo, h = 30: p bootstrap de γ = passo 4",0.297,0.297,0.0,True
+"(ii) regime expansivo, h = 60: W de γ = passo 4",3.359517312033266,3.359517312033266,0.0,True
+"(ii) regime expansivo, h = 60: p chi2 de γ = passo 4",0.0668176506162907,0.0668176506162907,0.0,True
+"(ii) regime expansivo, h = 60: p rotacao_freedman_lane de γ = passo 4",0.26232114467408585,0.2623211446740858,5.551115123125783e-17,True
+"(ii) regime expansivo, h = 60: p bootstrap de γ = passo 4",0.3185,0.3185,0.0,True
+"(iii) regime fixo, h = 30: W de β + γ = t² statsmodels",0.32789739497939463,0.32789739497939746,2.831068712794149e-15,True
 "(iii) componentes, h = 30: W de β1 + β2 = t² statsmodels",0.28930230365512527,0.28930230365511816,7.105427357601002e-15,True
-"(iii) regime fixo, h = 60: W de β + γ = t² statsmodels",1.281716091523044,1.2817160915230343,9.769962616701378e-15,True
+"(iii) regime fixo, h = 60: W de β + γ = t² statsmodels",1.0643502153632993,1.0643502153633015,2.220446049250313e-15,True
 "(iii) componentes, h = 60: W de β1 + β2 = t² statsmodels",0.560502475458542,0.5605024754585007,4.1300296516055823e-14,True

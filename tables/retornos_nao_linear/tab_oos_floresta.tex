@@ -8,14 +8,14 @@
  & \multicolumn{2}{c}{$R^2_{\text{fora}}$} & & \multicolumn{2}{c}{$p$ DM} & & \\ \cmidrule(lr){2-3}\cmidrule(lr){5-6}
 $h$ & contra a média & contra zero & $p$ CW & contra a média & contra o Ridge & $R^2$ dentro & placebo \\
 \midrule
-1 & 0{,}0000 & $-$0{,}0015 & 0{,}183 & 0{,}992 & 0{,}751 & 0{,}023 & $-$0{,}0026 \\
-5 & 0{,}0050 & $-$0{,}0029 & 0{,}116 & 0{,}757 & 0{,}769 & 0{,}028 & $-$0{,}0008 \\
-10 & 0{,}0103 & $-$0{,}0071 & 0{,}122 & 0{,}747 & 0{,}752 & 0{,}037 & 0{,}0013 \\
-20 & 0{,}0355 & 0{,}0012 & 0{,}050 & 0{,}587 & 0{,}579 & 0{,}073 & $-$0{,}0035 \\
-30 & $-$0{,}0290 & $-$0{,}0768 & 0{,}103 & 0{,}813 & 0{,}813 & 0{,}182 & $-$0{,}0025 \\
-60 & $-$0{,}1097 & $-$0{,}1839 & 0{,}443 & 0{,}399 & 0{,}398 & 0{,}176 & 0{,}0060 \\
+1 & 0{,}0016 & 0{,}0002 & 0{,}087 & 0{,}770 & 0{,}923 & 0{,}013 & $-$0{,}0024 \\
+5 & 0{,}0017 & $-$0{,}0063 & 0{,}155 & 0{,}921 & 0{,}933 & 0{,}028 & $-$0{,}0041 \\
+10 & 0{,}0016 & $-$0{,}0159 & 0{,}181 & 0{,}960 & 0{,}967 & 0{,}037 & 0{,}0011 \\
+20 & 0{,}0252 & $-$0{,}0095 & 0{,}072 & 0{,}708 & 0{,}698 & 0{,}074 & $-$0{,}0022 \\
+30 & $-$0{,}0787 & $-$0{,}1287 & 0{,}098 & 0{,}544 & 0{,}541 & 0{,}211 & $-$0{,}0112 \\
+60 & $-$0{,}1090 & $-$0{,}1832 & 0{,}442 & 0{,}403 & 0{,}404 & 0{,}176 & 0{,}0080 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{0.95\linewidth}{\footnotesize\textit{Nota}: $R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h}$, com uma floresta aleatória por horizonte e as 17 variáveis explicativas em nível; 500 árvores, hiperparâmetros por validação cruzada com embargo $h$, 33 origens em janela expansiva, 987 datas fora da amostra. Modelo de referência: a média histórica. CW: Clark--West, unilateral; DM: Diebold--Mariano, bilateral; ambos com HAC de $h+1$ defasagens; DM contra o Ridge da Tabela~\ref{tab:retlin-oos}. Nenhum valor-$p$ da tabela está ajustado por comparações múltiplas; o menor valor-$p$ ajustado por Holm sobre os seis horizontes, contra a média histórica, é 0{,}300 (CW) e 1{,}000 (DM). $R^2$ dentro: média, entre as origens, do $R^2$ no treino. Placebo: mediana do $R^2_{\text{fora}}$ em 10 permutações do alvo dentro do treino.}
+\parbox{0.95\linewidth}{\footnotesize\textit{Nota}: $R^{\log}_{t,h} = g_h(X_t) + \varepsilon_{t+h}$, com uma floresta aleatória por horizonte e as 15 variáveis explicativas em nível; 500 árvores, hiperparâmetros por validação cruzada com embargo $h$, 33 origens em janela expansiva, 987 datas fora da amostra. Modelo de referência: a média histórica. CW: Clark--West, unilateral; DM: Diebold--Mariano, bilateral; ambos com HAC de $h+1$ defasagens; DM contra o Ridge da Tabela~\ref{tab:retlin-oos}. Nenhum valor-$p$ da tabela está ajustado por comparações múltiplas; o menor valor-$p$ ajustado por Holm sobre os seis horizontes, contra a média histórica, é 0{,}430 (CW) e 1{,}000 (DM). $R^2$ dentro: média, entre as origens, do $R^2$ no treino. Placebo: mediana do $R^2_{\text{fora}}$ em 10 permutações do alvo dentro do treino.}
 \end{table}
