@@ -5,10 +5,14 @@ na floresta direto no retorno
 Só lê arquivos existentes e não reestima nenhuma floresta; nada vai para tables/ ou figs/.
 Grava numa pasta NOVA, outputs/diagnostico_b2/<AAAAMMDD_HHMMSS>_passo6/.
 
-Entradas (mesmo protocolo, só o alvo muda: retorno_bvrp_T11.arvore_retorno, 17 variáveis,
-P.GRADE_RF, 500 árvores, 5 dobras com embargo h, 33 origens, random_state 42):
-  retorno simples: outputs/T11/previsoes_arvore_retorno_T11.csv e hiperparametros_arvore_retorno_T11.csv
-  log-retorno:     outputs/diagnostico_b2/20261021_105614_passo4B/horizontes/{previsoes,hiperparametros}_h{h}.csv
+Entradas (mesmo protocolo, só o alvo muda: retorno_bvrp_T11.arvore_retorno, FEATURES_ARVORES de
+build_ml_dataset_T4 (15; 17 no modo legado), P.GRADE_RF, 500 árvores, 5 dobras com embargo h, 33 origens,
+random_state 42):
+  retorno simples: <BVRP_T11_ARVORE>/previsoes_arvore_retorno_T11.csv e hiperparametros_arvore_retorno_T11.csv
+  log-retorno:     <BVRP_PASSO4B>/horizontes/{previsoes,hiperparametros}_h{h}.csv
+As duas pastas vêm das variáveis de ambiente BVRP_T11_ARVORE (leitura B do T11) e BVRP_PASSO4B (passo 4B),
+obrigatórias fora do modo legado (SystemExit se faltarem; sem fallback). Com BVRP_LEGADO=1, valem as da v4.3:
+outputs/T11 e outputs/diagnostico_b2/20261021_105614_passo4B.
 Avaliação com avaliacao_utils (r2_fora_da_amostra, clark_west, diebold_mariano; HAC com h+1
 defasagens), em pontos percentuais.
 
@@ -34,7 +38,8 @@ Saídas:
                                contagem de max_depth escolhido e R² dentro da amostra médio
   conferencia.csv, tempo.csv
 
-Uso:  python code/diagnostico_b2/passo6_ponte_retorno_b2.py
+Uso:  BVRP_T11_ARVORE=outputs/T11 BVRP_PASSO4B=outputs/diagnostico_b2/<pasta>_passo4B \
+      python code/diagnostico_b2/passo6_ponte_retorno_b2.py
 """
 import argparse
 import ast
@@ -52,16 +57,24 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(AQUI))
 sys.path.insert(0, os.path.join(ROOT, "code"))
 from avaliacao_utils import clark_west, diebold_mariano, r2_fora_da_amostra  # noqa: E402
+from build_ml_dataset_T4 import LEGADO  # noqa: E402
 
 HS = (1, 5, 10, 20, 30, 60)
 N_OOS = 987
 TOL = 1e-9
-PASTA_4B = "20261021_105614_passo4B"
+PASTA_4B_V43 = os.path.join("outputs", "diagnostico_b2", "20261021_105614_passo4B")   # só no legado
+T11_V43 = os.path.join("outputs", "T11")                                              # só no legado
 PROFUNDIDADES = (1, 2, 3, 6, None)
 
 
+def _pasta(var, v43):
+    p = os.environ.get(var) or (v43 if LEGADO else None)
+    return None if p is None else (p if os.path.isabs(p) else os.path.join(ROOT, p))
+
+
 def caminhos():
-    return (os.path.join(ROOT, "outputs", "T11"), os.path.join(ROOT, "outputs", "diagnostico_b2", PASTA_4B))
+    """(leitura B do T11, passo 4B): variáveis de ambiente, obrigatórias fora do legado (ver main)."""
+    return _pasta("BVRP_T11_ARVORE", T11_V43), _pasta("BVRP_PASSO4B", PASTA_4B_V43)
 
 
 def carregar():
@@ -197,6 +210,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", help="pasta de saída (padrão: outputs/diagnostico_b2/<carimbo>_passo6)")
     args = ap.parse_args()
+    t11, p4b = caminhos()
+    if t11 is None or p4b is None:
+        raise SystemExit("BVRP_T11_ARVORE e BVRP_PASSO4B são obrigatórias fora do modo legado (pastas da leitura B "
+                         "do T11 e do passo 4B; sem fallback para as da v4.3, que valem só com BVRP_LEGADO=1).")
     out = args.out or os.path.join(ROOT, "outputs", "diagnostico_b2", datetime.now().strftime("%Y%m%d_%H%M%S") + "_passo6")
     os.makedirs(out, exist_ok=bool(args.out))
     t0 = time.perf_counter()

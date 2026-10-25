@@ -657,7 +657,7 @@ def tab_ponte(d, raiz):
            r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}" "\n"
            r"$h$ & $R^2_{\text{fora}}$ & $p$ CW & $p$ DM & $R^2_{\text{fora}}$ & $p$ CW & $p$ DM")
     nota = (r"Floresta aleatória direto no retorno de $h$ dias, nas 987 datas fora da amostra, com o mesmo "
-            r"protocolo nos dois retornos (17 variáveis, mesma grade, 500 árvores, validação cruzada de cinco dobras "
+            r"protocolo nos dois retornos (" f"{NA}" r" variáveis, mesma grade, 500 árvores, validação cruzada de cinco dobras "
             r"com embargo $h$, 33 origens, mesma semente); só o alvo muda. Retorno simples: as previsões da floresta "
             r"no retorno simples; "
             r"log-retorno: Tabela~\ref{tab:retnl-oos-floresta}. CW unilateral e DM bilateral contra a média "
