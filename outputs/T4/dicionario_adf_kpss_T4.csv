@@ -2,6 +2,7 @@ variavel,formula,janela,disponivel_em_t,adf_stat,adf_p,kpss_stat,kpss_p,classe_t
 alvo_bvrp_30d_fut,RV(t+1..t+30) - IV_t,"[t+1, t+30]",NÃO: conhecido só em t+30 (é o alvo),-7.26718440959994,1.6234636564947978e-10,0.7333747280605922,0.010511388358127979,persistente,persistente,nível
 vh_1d,sqrt(365·r_t²)·100 = |r_t|·sqrt(365)·100,"[t, t]",só r_t,-5.677257908809587,8.647545005018174e-07,2.3592778525949667,0.01,persistente,persistente,nível (longa memória)
 vh_5d,sqrt(365·média(r²))·100,"[t-4, t]",retornos até t,-5.668193750171667,9.049056358029509e-07,2.213869805784599,0.01,persistente,persistente,nível (longa memória)
+vh_10d,sqrt(365·média(r²))·100,"[t-9, t]",retornos até t,-5.288955195332983,5.7716003341846274e-06,2.1919042164231475,0.01,persistente,persistente,nível (longa memória)
 vh_30d,sqrt(365·média(r²))·100 (= rv_30d),"[t-29, t]",retornos até t,-4.265675597373081,0.0005090991538172855,2.4005403485492645,0.01,persistente,persistente,nível (longa memória)
 vh_60d,sqrt(365·média(r²))·100,"[t-59, t]",retornos até t,-3.0800518635981042,0.028065095238492183,3.297076482909059,0.01,persistente,persistente,nível (longa memória)
 vh_90d,sqrt(365·média(r²))·100,"[t-89, t]",retornos até t,-2.2445355396962534,0.19048030725902254,3.9006529157851566,0.01,I(1),longa memória (ADF instável/na fronteira),nível

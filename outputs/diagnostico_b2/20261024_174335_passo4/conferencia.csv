@@ -1,0 +1,58 @@
+item,valor,referencia,dif,bate
+(i) h = 1: R_log = soma dos log-retornos diários (máx. |dif|),3.730349362740526e-14,0.0,3.730349362740526e-14,True
+(i) h = 5: R_log = soma dos log-retornos diários (máx. |dif|),1.1191048088221578e-13,0.0,1.1191048088221578e-13,True
+(i) h = 10: R_log = soma dos log-retornos diários (máx. |dif|),1.5276668818842154e-13,0.0,1.5276668818842154e-13,True
+(i) h = 20: R_log = soma dos log-retornos diários (máx. |dif|),2.0605739337042905e-13,0.0,2.0605739337042905e-13,True
+(i) h = 30: R_log = soma dos log-retornos diários (máx. |dif|),2.7355895326763857e-13,0.0,2.7355895326763857e-13,True
+(i) h = 60: R_log = soma dos log-retornos diários (máx. |dif|),3.801403636316536e-13,0.0,3.801403636316536e-13,True
+"(ii) q16 completa, h = 1, L = 2: W numpy × hac_utils",23.13179849362586,23.131798493604204,2.1653789872289053e-11,True
+"(ii) q16 completa, h = 1, L = 3: W numpy × hac_utils",25.84555915627712,25.845559156283727,6.608047442568932e-12,True
+"(ii) q16 987, h = 1, L = 2: W numpy × hac_utils",19.156861020301264,19.156861020302493,1.2292389328649733e-12,True
+"(ii) q16 987, h = 1, L = 3: W numpy × hac_utils",20.115126736567145,20.115126736573497,6.352252057695296e-12,True
+"(ii) q16 completa, h = 5, L = 6: W numpy × hac_utils",22.477474374491226,22.47747437448894,2.2879476091475226e-12,True
+"(ii) q16 completa, h = 5, L = 11: W numpy × hac_utils",24.533129212217514,24.53312921222611,8.597567102697212e-12,True
+"(ii) q16 987, h = 5, L = 6: W numpy × hac_utils",21.79362502674985,21.7936250267208,2.9050539751551696e-11,True
+"(ii) q16 987, h = 5, L = 11: W numpy × hac_utils",25.298592740175625,25.298592740161023,1.460165321987006e-11,True
+"(ii) q16 completa, h = 10, L = 11: W numpy × hac_utils",25.776790119615402,25.77679011955021,6.519229600598919e-11,True
+"(ii) q16 completa, h = 10, L = 21: W numpy × hac_utils",30.93833512931482,30.938335129088767,2.2605206595471827e-10,True
+"(ii) q16 987, h = 10, L = 11: W numpy × hac_utils",29.539244527532773,29.539244527524495,8.277822871605167e-12,True
+"(ii) q16 987, h = 10, L = 21: W numpy × hac_utils",35.561254694863884,35.56125469494726,8.337508461409016e-11,True
+"(ii) q16 completa, h = 20, L = 21: W numpy × hac_utils",21.635912164668646,21.63591216461934,4.930456043439335e-11,True
+"(ii) q16 completa, h = 20, L = 41: W numpy × hac_utils",28.113444963113988,28.113444963131535,1.7546852859595674e-11,True
+"(ii) q16 987, h = 20, L = 21: W numpy × hac_utils",26.088505642794665,26.088505642586,2.0866508521066862e-10,True
+"(ii) q16 987, h = 20, L = 41: W numpy × hac_utils",36.95152558385774,36.95152558348664,3.710951546054275e-10,True
+"(ii) q16 completa, h = 30, L = 31: W numpy × hac_utils",19.18285037017377,19.182850370154245,1.9525714378687553e-11,True
+"(ii) q16 completa, h = 30, L = 61: W numpy × hac_utils",23.949370338221634,23.949370338297722,7.608846885887033e-11,True
+"(ii) q16 987, h = 30, L = 31: W numpy × hac_utils",32.16154195906797,32.161541959065026,2.9416469260468148e-12,True
+"(ii) q16 987, h = 30, L = 61: W numpy × hac_utils",46.123696765187944,46.123696765197174,9.229950137523701e-12,True
+"(ii) q16 completa, h = 60, L = 61: W numpy × hac_utils",16.638029200100778,16.638029199972134,1.2864376230936614e-10,True
+"(ii) q16 completa, h = 60, L = 121: W numpy × hac_utils",25.71478273763721,25.714782737040647,5.965645755168225e-10,True
+"(ii) q16 987, h = 60, L = 61: W numpy × hac_utils",17.146194442873394,17.14619444360265,7.292548787063424e-10,True
+"(ii) q16 987, h = 60, L = 121: W numpy × hac_utils",30.59514395326226,30.595143953138027,1.2423129192029592e-10,True
+"(iv) q1_ridge, R_simples, h = 1: p HAC = hac_utils",0.02871026270672938,0.028710262706728943,4.371503159461554e-16,True
+"(iv) q1_floresta, R_simples, h = 1: p HAC = hac_utils",0.6019039592423204,0.6019039592423211,6.661338147750939e-16,True
+"(iv) q1_ridge, R_simples, h = 5: p HAC = hac_utils",0.044329856278592164,0.04432985627859161,5.551115123125783e-16,True
+"(iv) q1_floresta, R_simples, h = 5: p HAC = hac_utils",0.9988962940810652,0.9988962940810646,5.551115123125783e-16,True
+"(iv) q1_ridge, R_simples, h = 10: p HAC = hac_utils",0.04453190008753487,0.04453190008753447,3.95516952522712e-16,True
+"(iv) q1_floresta, R_simples, h = 10: p HAC = hac_utils",0.8644006583931877,0.864400658393188,3.3306690738754696e-16,True
+"(iv) q1_ridge, R_simples, h = 20: p HAC = hac_utils",0.08491979125776361,0.08491979125776254,1.0685896612017132e-15,True
+"(iv) q1_floresta, R_simples, h = 20: p HAC = hac_utils",0.8592720926504755,0.8592720926504751,4.440892098500626e-16,True
+"(iv) q1_ridge, R_simples, h = 30: p HAC = hac_utils",0.15192333267228622,0.15192333267229022,3.9968028886505635e-15,True
+"(iv) q1_floresta, R_simples, h = 30: p HAC = hac_utils",0.8777346315818221,0.8777346315818229,7.771561172376096e-16,True
+"(iv) q1_ridge, R_simples, h = 60: p HAC = hac_utils",0.041598373347158726,0.04159837334715921,4.85722573273506e-16,True
+"(iv) q1_floresta, R_simples, h = 60: p HAC = hac_utils",0.6897060809309712,0.6897060809309704,7.771561172376096e-16,True
+"(v) regime fixo, R_simples, h = 30: p da interação = hac_utils",0.018389470629920253,0.018389470629921627,1.3739009929736312e-15,True
+"(v) regime fixo, R_simples, h = 30: p do conjunto = hac_utils",0.04679035887107112,0.04679035887107456,3.434752482434078e-15,True
+"(v) regime fixo, h = 30, L = 31: wald_sub(todas) × wald",10.10843688421109,10.10843688421109,0.0,True
+"(v) regime fixo, R_simples, h = 60: p da interação = hac_utils",0.019149833905445068,0.019149833905445994,9.26342336171615e-16,True
+"(v) regime fixo, R_simples, h = 60: p do conjunto = hac_utils",0.026195709119619243,0.026195709119623437,4.1945613649119196e-15,True
+"(v) regime fixo, h = 60, L = 61: wald_sub(todas) × wald",12.62283230330444,12.62283230330444,0.0,True
+"(v) regime fixo, h = 30, g = 90: Freedman–Lane em 'todas' = rotação de y",0.18912237330037082,0.18912237330037082,0.0,True
+"(vi) h = 30, R_log: previsões fora da amostra = passo 1 (máx. |dif|)",1.7763568394002505e-15,0.0,1.7763568394002505e-15,True
+"(vi) h = 30, MQO: r2_oos_vs_media = passo 1",-0.0444797449782397,-0.0444797449782397,0.0,True
+"(vi) h = 30, MQO: cw_p_unilateral = passo 1",0.28543938260758045,0.2854393826075804,5.551115123125783e-17,True
+"(vi) h = 30, MQO: dm_p_bilateral = passo 1",0.5813479667634138,0.5813479667634138,0.0,True
+"(vi) h = 30, Ridge: r2_oos_vs_media = passo 1",-0.0007417235456332882,-0.0007417235456332,8.825405684032006e-17,True
+"(vi) h = 30, Ridge: cw_p_unilateral = passo 1",0.5866213730729103,0.5866213730729103,0.0,True
+"(vi) h = 30, Ridge: dm_p_bilateral = passo 1",0.7942378187477441,0.7942378187477441,0.0,True
+"(vii) h = 30, completa: mediana do p F sem sobreposição = passo 1",0.019958140892760254,0.0199581408927602,5.551115123125783e-17,True

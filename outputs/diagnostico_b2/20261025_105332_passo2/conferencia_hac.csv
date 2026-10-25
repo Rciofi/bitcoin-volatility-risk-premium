@@ -1,0 +1,4 @@
+item,numpy,referencia,bate
+"q16 completa, R_log, L = 31: W numpy × hac_utils",19.18285037017377,19.182850370154245,True
+"q16 completa, R_log, L = 61: W numpy × hac_utils",23.949370338221634,23.949370338297722,True
+"q1 Ridge, R_simples, L = 31: p numpy = p hac_utils",0.15192333267228622,0.15192333267229022,True

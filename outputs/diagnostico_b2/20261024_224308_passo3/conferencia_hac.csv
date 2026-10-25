@@ -1,0 +1,6 @@
+item,numpy,referencia,bate
+"q16 completa, R_log, L = 31: W numpy × hac_utils",19.18285037017377,19.182850370154245,True
+"q16 completa, R_log, L = 61: W numpy × hac_utils",23.949370338221634,23.949370338297722,True
+"q15 completa, L = 31: W arredondado = 19,18 (passo 1 novo)",19.18285037017377,19.18,True
+"q15 completa, L = 31: p χ² arredondado = 0,206 (passo 1 novo)",0.20556727644057232,0.206,True
+"q1 Ridge, R_simples, L = 31: p = p HAC do passo 2 novo (0,1519233)",0.15192333267228622,0.1519233327,True

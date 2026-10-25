@@ -1,0 +1,3 @@
+item,dif,tol,bate
+h = 1: realizado = log1p(realizado simples do T11) (máx. |dif|),9.8879238130678e-17,1e-09,True
+h = 1: origens com n_treino ou treino_fim diferentes do T11,0.0,0.0,True

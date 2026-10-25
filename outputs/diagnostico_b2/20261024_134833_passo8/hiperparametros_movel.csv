@@ -1,0 +1,67 @@
+origem,janela,modelo,n_treino,treino_fim,params,mse_cv,r2_dentro_amostra
+2023-06-21,movel,floresta_aleatoria,730,2023-05-22,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.2}",414.42912134529354,0.4360540127438075
+2023-06-21,movel,XGBoost,730,2023-05-22,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",423.0450665696071,0.4027529301932933
+2023-07-21,movel,floresta_aleatoria,730,2023-06-21,"{'max_depth': 3, 'min_samples_leaf': 20, 'max_features': 0.2}",400.8313078245088,0.5029132946028063
+2023-07-21,movel,XGBoost,730,2023-06-21,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",414.73239790532733,0.4145963979000863
+2023-08-20,movel,floresta_aleatoria,730,2023-07-21,"{'max_depth': 3, 'min_samples_leaf': 20, 'max_features': 0.2}",383.96006456128293,0.45167194955286094
+2023-08-20,movel,XGBoost,730,2023-07-21,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",394.1422369312509,0.36860933377744876
+2023-09-19,movel,floresta_aleatoria,730,2023-08-20,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",412.15983264058525,0.30892233250313395
+2023-09-19,movel,XGBoost,730,2023-08-20,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",401.71346819981306,0.372702941450181
+2023-10-19,movel,floresta_aleatoria,730,2023-09-19,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",450.9611048157126,0.3074768840504737
+2023-10-19,movel,XGBoost,730,2023-09-19,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",441.76904690299625,0.3688870056402651
+2023-11-18,movel,floresta_aleatoria,730,2023-10-19,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.2}",401.633114426421,0.3972906696451247
+2023-11-18,movel,XGBoost,730,2023-10-19,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",399.6398714953343,0.37301327905739123
+2023-12-18,movel,floresta_aleatoria,730,2023-11-18,"{'max_depth': 3, 'min_samples_leaf': 20, 'max_features': 0.2}",348.0868363900262,0.43993987847499794
+2023-12-18,movel,XGBoost,730,2023-11-18,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",345.3702111306915,0.3636267596617455
+2024-01-17,movel,floresta_aleatoria,730,2023-12-18,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",352.3303243164546,0.27664827624968835
+2024-01-17,movel,XGBoost,730,2023-12-18,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",354.030538391675,0.36314734240310453
+2024-02-16,movel,floresta_aleatoria,730,2024-01-17,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",333.3587831950058,0.25727858095490563
+2024-02-16,movel,XGBoost,730,2024-01-17,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",338.4794417119878,0.3639260563576344
+2024-03-17,movel,floresta_aleatoria,730,2024-02-16,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",319.31187628791156,0.2875121706653815
+2024-03-17,movel,XGBoost,730,2024-02-16,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",321.1811608972956,0.3785499056756676
+2024-04-16,movel,floresta_aleatoria,730,2024-03-17,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",336.4813894356076,0.28454846047293747
+2024-04-16,movel,XGBoost,730,2024-03-17,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",340.6869918368575,0.39950703945442456
+2024-05-16,movel,floresta_aleatoria,730,2024-04-16,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",307.5620844257154,0.30403160363892545
+2024-05-16,movel,XGBoost,730,2024-04-16,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",349.20196801062195,0.3884379941540854
+2024-06-15,movel,floresta_aleatoria,730,2024-05-16,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.2}",280.4741384071689,0.4135831673648215
+2024-06-15,movel,XGBoost,730,2024-05-16,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",291.3408377419414,0.4166776367578031
+2024-07-15,movel,floresta_aleatoria,730,2024-06-15,"{'max_depth': 3, 'min_samples_leaf': 5, 'max_features': 0.2}",215.60246904570303,0.6256910851200168
+2024-07-15,movel,XGBoost,730,2024-06-15,"{'n_estimators': 100, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",211.8188577687951,0.654234405664951
+2024-08-14,movel,floresta_aleatoria,730,2024-07-15,"{'max_depth': 3, 'min_samples_leaf': 5, 'max_features': 0.2}",171.0630227967402,0.6054906432623399
+2024-08-14,movel,XGBoost,730,2024-07-15,"{'n_estimators': 100, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",164.65572958429343,0.64625876636987
+2024-09-13,movel,floresta_aleatoria,730,2024-08-14,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.3333333333333333}",155.16584797126126,0.45940414644355776
+2024-09-13,movel,XGBoost,730,2024-08-14,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",161.7076419285693,0.4371428176077684
+2024-10-13,movel,floresta_aleatoria,730,2024-09-13,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.3333333333333333}",178.020947608416,0.4429750666216459
+2024-10-13,movel,XGBoost,730,2024-09-13,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",141.65514061562368,0.4418701479856212
+2024-11-12,movel,floresta_aleatoria,730,2024-10-13,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 1.0}",150.18475907741757,0.3931737218788155
+2024-11-12,movel,XGBoost,730,2024-10-13,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",136.2623980510177,0.42019668728881876
+2024-12-12,movel,floresta_aleatoria,730,2024-11-12,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.3333333333333333}",111.92508161204253,0.5114791056111915
+2024-12-12,movel,XGBoost,730,2024-11-12,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",113.66964238869818,0.4256433109167008
+2025-01-11,movel,floresta_aleatoria,730,2024-12-12,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.3333333333333333}",133.92409806681633,0.4546763195794802
+2025-01-11,movel,XGBoost,730,2024-12-12,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",147.62808798660635,0.4009645983758108
+2025-02-10,movel,floresta_aleatoria,730,2025-01-11,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.2}",126.28680665920294,0.39599948900357285
+2025-02-10,movel,XGBoost,730,2025-01-11,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",144.41079534882653,0.39373468726594985
+2025-03-12,movel,floresta_aleatoria,730,2025-02-10,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",137.8715952815729,0.30311676954218425
+2025-03-12,movel,XGBoost,730,2025-02-10,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",149.09790233258323,0.39815452053324585
+2025-04-11,movel,floresta_aleatoria,730,2025-03-12,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.3333333333333333}",154.6579561276332,0.3726755890549718
+2025-04-11,movel,XGBoost,730,2025-03-12,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",159.25420990117524,0.42281806757055096
+2025-05-11,movel,floresta_aleatoria,730,2025-04-11,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",153.79758087223746,0.28720084459988526
+2025-05-11,movel,XGBoost,730,2025-04-11,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",165.52737615467964,0.3942801916713602
+2025-06-10,movel,floresta_aleatoria,730,2025-05-11,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",143.84723696593014,0.2907680121004017
+2025-06-10,movel,XGBoost,730,2025-05-11,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",154.77340589474343,0.3987840290464072
+2025-07-10,movel,floresta_aleatoria,730,2025-06-10,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",143.4315948749426,0.25912676659548806
+2025-07-10,movel,XGBoost,730,2025-06-10,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",155.91086082084686,0.3947604347658471
+2025-08-09,movel,floresta_aleatoria,730,2025-07-10,"{'max_depth': 3, 'min_samples_leaf': 50, 'max_features': 0.2}",135.58899256289527,0.3476481609275168
+2025-08-09,movel,XGBoost,730,2025-07-10,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",151.48949215198215,0.3771388730261108
+2025-09-08,movel,floresta_aleatoria,730,2025-08-09,"{'max_depth': 3, 'min_samples_leaf': 200, 'max_features': 0.2}",144.15259474929812,0.15095088231867593
+2025-09-08,movel,XGBoost,730,2025-08-09,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",151.08390680297504,0.37336264947539965
+2025-10-08,movel,floresta_aleatoria,730,2025-09-08,"{'max_depth': 3, 'min_samples_leaf': 200, 'max_features': 0.2}",145.1767196716811,0.14060672096481952
+2025-10-08,movel,XGBoost,730,2025-09-08,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 10}",149.8950722964626,0.3554962976883248
+2025-11-07,movel,floresta_aleatoria,730,2025-10-08,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",142.71421151103164,0.24906523437819916
+2025-11-07,movel,XGBoost,730,2025-10-08,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",137.90726757655221,0.36412388188325384
+2025-12-07,movel,floresta_aleatoria,730,2025-11-07,"{'max_depth': 3, 'min_samples_leaf': 100, 'max_features': 0.2}",117.66156120384191,0.2623217033672034
+2025-12-07,movel,XGBoost,730,2025-11-07,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",106.63746581405626,0.37894996632416555
+2026-01-06,movel,floresta_aleatoria,730,2025-12-07,"{'max_depth': 3, 'min_samples_leaf': 200, 'max_features': 0.2}",122.02139972207938,0.1586432836511119
+2026-01-06,movel,XGBoost,730,2025-12-07,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",133.8993771813264,0.3774603056201803
+2026-02-05,movel,floresta_aleatoria,730,2026-01-06,"{'max_depth': 3, 'min_samples_leaf': 200, 'max_features': 0.2}",124.49519691471679,0.1475745050069066
+2026-02-05,movel,XGBoost,730,2026-01-06,"{'n_estimators': 50, 'learning_rate': 0.01, 'max_depth': 4, 'min_child_weight': 1}",133.55237401555897,0.3761610777167642
