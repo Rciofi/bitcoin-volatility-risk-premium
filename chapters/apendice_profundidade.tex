@@ -8,3 +8,12 @@ profundidade de pelo menos 3, no mesmo protocolo, e a
 Tabela~\ref{tab:apf-profundidade} compara as duas versões.
 
 \input{tables/apendice_profundidade/tab_profundidade}
+
+Exigir árvores mais profundas piora a previsão. Com a profundidade mínima de 3, o
+$R^2_{\text{fora}}$ cai nos quatro casos, de 0,010 a 0,027: na floresta, de
+0,153 para 0,144 na janela expansiva e de 0,096 para 0,081 na móvel; no
+XGBoost, de 0,111 para 0,084 e de 0,066 para 0,055. O $R^2$ dentro da amostra
+sobe de 0,15--0,28 para 0,30--0,41, e o Diebold--Mariano não distingue as
+versões restritas das originais ($p \ge 0{,}14$). As árvores mais profundas
+se ajustam mais ao treino sem prever melhor, o que é coerente com a escolha de
+árvores rasas pela validação cruzada.

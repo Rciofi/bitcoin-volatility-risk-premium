@@ -70,10 +70,10 @@ prever as 987 datas fora da amostra.
 
 Com o retorno real fixo, a razão entre a média dos coeficientes simulados e
 $\hat\beta_h$ mede a atenuação que a estimação do primeiro estágio provocaria
-(Tabela~\ref{tab:apb2-atenuacao}). Não há atenuação: a razão fica entre 1,04
-e 1,11, e a razão livre de escala entre as correlações do retorno com a
-previsão simulada e com $\mu$, entre 1,07 e 1,62. O fator único é, por isso,
-usado sem correção. Essa variante, porém, não é um teste limpo de erro de
+(Tabela~\ref{tab:apb2-atenuacao}). A atenuação é pequena: a razão fica entre
+0,95 e 1,06, abaixo de 1 só em $h = 1$, 5 e 10, e a razão livre de escala entre
+as correlações do retorno com a previsão simulada e com $\mu$, entre 0,96 e
+1,54. O fator único é, por isso, usado sem correção. Essa variante, porém, não é um teste limpo de erro de
 medida, porque o Ridge com o $\alpha$ fixo é reestimado sobre um alvo simulado
 a partir de uma previsão já encolhida e com as mesmas variáveis.
 
@@ -83,57 +83,62 @@ Na segunda variante, o resíduo do retorno em $\mu$ também segue um processo
 autorregressivo, e cada data sorteada traz o par de inovações do erro de
 previsão e do retorno, o que preserva a correlação entre os dois. As datas
 são sorteadas entre as 987 fora da amostra: assim, o retorno simulado tem a
-volatilidade do real, e o erro de previsão simulado, 85\% do desvio-padrão do
+volatilidade do real, e o erro de previsão simulado, 84\% do desvio-padrão do
 resíduo dentro da amostra. A Tabela~\ref{tab:apb2-regressor-gerado} reporta o erro-padrão e três
 valores-$p$: (i) a fração dos coeficientes simulados sob a hipótese nula
 maiores em módulo que $\hat\beta_h$, o critério fixado antes dos resultados;
 (ii) o percentil; e (iii) o critério (i) com o coeficiente padronizado pelo
 desvio-padrão da previsão, livre do encolhimento do Ridge. Tratado como
 regressor gerado, o BVRP previsto pelo Ridge não rejeita a hipótese nula em
-nenhum horizonte pelo critério principal: o valor-$p$ é 0,072 em $h = 1$ e
-fica entre 0,22 e 0,34 nos demais. Com o coeficiente padronizado, $h = 1$ fica
-em 0,024, mas não resiste ao ajuste de Holm para os seis horizontes (0,141;
-pelo critério principal, 0,429). Em $h = 1$, portanto, o fator deixa de ser
-significativo após o ajuste de Holm quando é tratado como regressor gerado;
-no Capítulo~\ref{chap:retornos_linear}, os valores ajustados são 0,074 na
-rotação e 0,030 no bootstrap.
+nenhum horizonte pelo critério principal: o valor-$p$ é 0,096 em $h = 1$ e
+fica entre 0,26 e 0,40 nos demais. Com o coeficiente padronizado, $h = 1$ fica
+em 0,0495 (ajustado, 0,297), no limite de 5\%, e não resiste ao ajuste de
+Holm para os seis horizontes (pelo critério principal, ajustado, 0,576). O resultado concorda com
+o do Capítulo~\ref{chap:retornos_linear}, em que nenhum horizonte resiste ao
+ajuste de Holm com o BVRP previsto tratado como dado: em $h = 1$, os valores
+ajustados são 0,260 na rotação e 0,078 no bootstrap.
 
 \input{tables/apendice_b2/tab_regressor_gerado}
 
-Esse resultado não refuta a relação do Capítulo~\ref{chap:retornos_linear}. A
-variante conjunta dá um limite superior conservador para o erro-padrão, que
-fica entre 1,4 e 2,1 vezes o erro-padrão HAC: as previsões simuladas têm, em
-média, 81\% da dispersão da original, e algumas reamostragens chegam a 34\%, o
+A variante conjunta dá um limite superior conservador para o erro-padrão, que
+fica entre 1,3 e 2,1 vezes o erro-padrão HAC: as previsões simuladas têm, em
+média, 88\% da dispersão da original, e algumas reamostragens chegam a 35\%, o
 que infla o erro-padrão do coeficiente. Com a floresta, nenhum valor-$p$ fica
-abaixo de 0,29; nela, o erro simulado subestima o erro de previsão, porque a
-variância do erro fora da amostra é 1,90 vez a do resíduo dentro dela.
+abaixo de 0,39; nela, o erro simulado subestima o erro de previsão, porque a
+variância do erro fora da amostra é 2,53 vezes a do resíduo dentro dela.
 
 % =========================================================
 \section{Ponte com o retorno simples}
 \label{sec:apb2-ponte}
 
-A versão anterior do Capítulo~\ref{chap:retornos_nao_linear} aplicava a
-floresta ao retorno simples de $h$ dias. A
-Tabela~\ref{tab:apb2-ponte-retorno} compara as duas versões, com o mesmo
-protocolo e só o alvo trocado. Em $h = 60$, o valor-$p$ de 0,014 do
-Diebold--Mariano com o retorno simples não indicava previsibilidade: a
-floresta errava mais que a média histórica, com $R^2_{\text{fora}}$ de
-$-0{,}358$. A perda se espalha por 168 datas, e não por poucas observações
+O Capítulo~\ref{chap:retornos_nao_linear} aplica a floresta ao log-retorno de
+$h$ dias; aqui, ela é aplicada também ao retorno simples. A
+Tabela~\ref{tab:apb2-ponte-retorno} compara os dois alvos, com o mesmo
+protocolo, as mesmas 15 variáveis e só o alvo trocado. Em $h = 60$, o
+valor-$p$ de 0,016 do Diebold--Mariano com o retorno simples não indica
+previsibilidade: a floresta erra mais que a média histórica, com
+$R^2_{\text{fora}}$ de $-0{,}371$. A perda se espalha por 169 datas, e não por poucas observações
 isoladas: são elas que respondem por metade da soma dos erros quadráticos da
 floresta, entre as 987, e nas maiores altas de 60 dias, de 63\% a 75\% em
 janeiro de 2024, a floresta erra menos que a média. Com o retorno realizado
 winsorizado a 1\% e 99\%, o resultado não muda ($R^2_{\text{fora}}$ de
-$-0{,}362$; $p = 0{,}014$). A diferença vem do alvo, por meio dos
+$-0{,}375$; $p = 0{,}016$). A diferença vem do alvo, por meio dos
 hiperparâmetros escolhidos pela validação cruzada. Com o retorno simples,
 mais assimétrico, a validação cruzada escolhe em $h = 60$ árvores mais
-profundas, sem limite de profundidade em 7 das 33 origens, contra nenhuma com
+profundas, sem limite de profundidade em 5 das 33 origens, contra nenhuma com
 o log-retorno, e o $R^2$ dentro da amostra, em média nas 33 origens, chega a
-0,39, contra 0,18. A previsão da floresta treinada no log-retorno, convertida
-por $\exp(\cdot) - 1$, tem $R^2_{\text{fora}}$ de $-0{,}113$ contra a média
+0,38, contra 0,18. A previsão da floresta treinada no log-retorno, convertida
+por $\exp(\cdot) - 1$, tem $R^2_{\text{fora}}$ de $-0{,}112$ contra a média
 histórica do retorno simples e $p = 0{,}19$ no Diebold--Mariano, perto do
-resultado com o log-retorno ($-0{,}110$; $p = 0{,}40$). O painel C traz o fator
-único do Ridge com os dois retornos: o coeficiente e os valores-$p$ mudam
-pouco, e as conclusões do Capítulo~\ref{chap:retornos_linear} valem também
-para o retorno simples.
+resultado com o log-retorno ($-0{,}109$; $p = 0{,}40$). O painel C traz o fator
+único do Ridge com os dois retornos: o coeficiente muda pouco, e os
+valores-$p$ ficam um pouco menores com o retorno simples. Em $h = 1$, o
+bootstrap dá $p = 0{,}006$, e o ajuste de Holm para os seis horizontes, 0,036,
+abaixo de 5\%; com o log-retorno, 0,013 e 0,078. O bootstrap do fator único,
+porém, rejeita demais em $h = 1$ (tamanho de 7,4\% a 7,5\%,
+Seção~\ref{sec:apb2-tamanho}), o que relativiza o 0,036; a rotação, que tem
+melhor tamanho, não rejeita depois do ajuste com nenhum dos dois retornos
+(0,163 e 0,260). A análise principal é a do log-retorno, no
+Capítulo~\ref{chap:retornos_linear}.
 
 \input{tables/apendice_b2/tab_ponte_retorno_simples}
