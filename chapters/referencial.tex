@@ -191,10 +191,14 @@ A combinação destes fatores produz três características empíricas relevante
 a nossa análise: (i) o RBVRP do Bitcoin é negativo em média
 mas exibe distribuição assimétrica, com cauda direita mais pesada que no mercado de ações;
 (ii) o sinal do prêmio é instável em horizontes curtos, com episódios
-significativos de inversão; e (iii) os limiares estatísticos do RBVRP variam
-substancialmente ao longo do tempo, motivando o uso de janelas expansivas para
-qualquer aplicação preditiva, conforme detalhado no Capítulo~\ref{chap:previsao_bvrp} e no
-Apêndice~\ref{app:estrategias}.
+significativos de inversão; e (iii) os limiares da volatilidade e do prêmio
+variam ao longo do tempo, de modo que um corte estimado com a amostra inteira
+usaria informação posterior às datas que classifica. Por isso, o corte entre os
+regimes usa só dados disponíveis até cada data, fixado na primeira janela de
+estimação ou reestimado em cada origem (Seção~\ref{sec:met-regimes}). Os
+limiares das regras de negociação do Apêndice~\ref{app:estrategias} também são
+quantis calculados em janela expansiva.
+
 \section{Mercado de opções de Bitcoin}
 
 A Deribit domina amplamente o mercado de opções de Bitcoin e oferece liquidez
@@ -270,7 +274,7 @@ cruzada embargada faz a escolha a cada reestimação: a janela de treino de
 cada dobra termina 30 dias antes da janela de validação, de modo que nenhum
 alvo de treino se sobreponha aos de validação (Capítulo~\ref{chap:previsao_bvrp}).
 
-\subsection{Modelos lineares: MQO, Ridge e LASSO}
+\subsection{Métodos lineares: MQO, Ridge e LASSO}
 
 Técnicas de regularização linear introduzem penalidades sobre os coeficientes
 estimados com o objetivo de reduzir o sobreajuste e melhorar a
@@ -296,9 +300,9 @@ O Ridge utiliza penalidade $\ell_2$:
 \]
 Diferentemente do LASSO, o Ridge retém todos os preditores, mas encolhe seus
 coeficientes em direção a zero, sendo especialmente útil na presença de
-multicolinearidade. Aqui, ambos os modelos funcionam como
-modelos lineares de referência, intermediários entre a regressão por MQO
-irrestrita e as abordagens baseadas em árvores.
+multicolinearidade. Aqui, ambos os métodos funcionam como estimadores
+lineares intermediários entre a regressão por MQO irrestrita e as abordagens
+baseadas em árvores.
 
 \subsection{Floresta aleatória}
 

@@ -1,26 +1,22 @@
 \chapter*{Resumo}
 \addcontentsline{toc}{chapter}{Resumo}
 
-Esta dissertação estuda o prêmio de risco de volatilidade do Bitcoin (BVRP),
+Esta dissertação estuda o prêmio de risco de volatilidade do Bitcoin (BVRP), a
 diferença entre a volatilidade esperada para os 30 dias seguintes e a implícita
-do DVOL, da Deribit, com dados diários de março de 2021 a março de 2026.
-Medido pela volatilidade realizada, o prêmio é negativo em média
-($-8{,}76$ p.p.): a volatilidade implícita supera a realizada. Modelos lineares e de aprendizado de máquina erram menos
-que a média histórica fora da amostra na janela expansiva, mas o
-\textit{model confidence set} não os separa dela. Não encontramos evidência de
-que as variáveis disponíveis em $t$ prevejam os log-retornos do Bitcoin de 1 a
-60 dias, nem com modelo linear nem com floresta aleatória. O BVRP previsto pelo
-Ridge tem relação negativa com o retorno nos seis horizontes, na direção
-esperada pela literatura, mas nenhum horizonte é significante depois do ajuste
-de Holm, nem com o BVRP previsto tratado como dado nem como regressor gerado.
-Na forma em que a floresta aleatória prevê a volatilidade realizada e subtrai a
-volatilidade implícita, ela prevê o prêmio pior que a média histórica, resultado
-sensível à lista de variáveis, e o BVRP previsto por ela não tem relação com o
-retorno. Nenhuma regra de negociação supera o compra e manutenção de forma
-robusta: a direção que fica à frente no índice de Sharpe muda entre quantis
-vizinhos e entre regimes de volatilidade. Com poucas observações independentes,
-a falta de rejeição é ausência de evidência, e não evidência de ausência de
-previsibilidade.
+do DVOL, da Deribit, com dados diários de março de 2021 a março de 2026. Medido
+pela volatilidade realizada, o prêmio é negativo em média ($-8{,}76$ p.p.).
+Modelos lineares e de aprendizado de máquina erram menos que a média histórica
+fora da amostra na janela expansiva, mas o \textit{model confidence set} não os
+separa dela. A floresta aleatória que prevê a volatilidade realizada e subtrai a
+implícita erra mais que a média histórica, resultado sensível à lista de
+variáveis. Não encontramos evidência de que as variáveis disponíveis em $t$
+prevejam os log-retornos do Bitcoin de 1 a 60 dias, com modelo linear ou com
+floresta aleatória. O BVRP previsto pelo Ridge tem relação negativa com o
+retorno nos seis horizontes, como na literatura, mas nenhum horizonte é
+significante depois do ajuste de Holm, nem com o BVRP previsto tratado como
+regressor gerado. Nenhuma regra de negociação supera o compra e manutenção de
+forma robusta. Com poucas observações independentes, a falta de rejeição é
+ausência de evidência, e não evidência de ausência de previsibilidade.
 
 \vspace{0.5cm}
 \noindent\textbf{Palavras-chave:} Bitcoin; prêmio de risco de volatilidade; volatilidade implícita; DVOL; previsibilidade de retornos; aprendizado de máquina.

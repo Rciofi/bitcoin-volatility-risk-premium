@@ -20,8 +20,8 @@ grava, na notação da seção 14 de docs/pendencias_T1.md:
 
 Conferência (sai com erro se algo não bater; tolerância 1e-9): recalcula, com
 as funções do T11 e do avaliacao_utils (só MQO e médias), o R² fora da amostra
-e o Clark–West das previsões gravadas (exceto a referência "média da VH − IV",
-cuja média histórica da VH não está gravada), a regressão principal, o F1, o
+e o Clark–West das previsões gravadas (exceto a referência "média da RV − IV",
+cuja média histórica da RV não está gravada), a regressão principal, o F1, o
 resumo do bootstrap, o F2 (de bootstrap_betas_T11.csv) e o HAC empilhado, e
 confere com os CSVs de outputs/T11.
 
@@ -70,7 +70,7 @@ MODELOS_PREV = [("Ridge_direto", "Ridge, direta"), ("floresta_direta", "Floresta
                 ("floresta_rv_menos_iv", r"Floresta, $\hat f(X_t) - \text{IV}_t$"),
                 ("floresta_rv_menos_iv_com_regime", r"Floresta, $\hat f(X_t) - \text{IV}_t$, com $D_t$"),
                 ("Ridge_rv_menos_iv", r"Ridge, $\hat f(X_t) - \text{IV}_t$"),
-                ("media_rv_menos_iv", r"Média histórica da VH $-\ \text{IV}_t$")]
+                ("media_rv_menos_iv", r"Média histórica da RV $-\ \text{IV}_t$")]
 # símbolos das variáveis nas figuras (mathtext), como no dicionário do Cap. 5
 SIMBOLO = {"vh_1d": r"$\mathrm{VH}_{t:t}$", "vh_5d": r"$\mathrm{VH}_{t-4:t}$", "vh_10d": r"$\mathrm{VH}_{t-9:t}$",
            "vh_30d": r"$\mathrm{VH}_{t-29:t}$",
@@ -215,16 +215,16 @@ def main():
         linhas.append(rf"{nome} & {fmt(e.r2_oos_vs_media_historica)} & {mov} & "
                       rf"{fmt_p(e.cw_p_unilateral_vs_media_historica)} & {fmt(e.pct_negativas, 0)}\% & "
                       rf"{fmt(e.media_prev_dias_realizado_pos, 1)} \\")
-    nota = (r"Alvo: $\text{BVRP}_t = \text{VH}_{t+1:t+30} - \text{IV}_t$; 987 previsões, de 21/06/2023 a "
-            r"03/03/2026. Direta: o modelo prevê o BVRP. $\hat f(X_t) - \text{IV}_t$: o modelo prevê "
-            r"$\text{VH}_{t+1:t+30}$, e a IV de $t$ é subtraída. $D_t$: indicadora do regime de alta volatilidade "
-            r"(corte fixo) como variável a mais. Média histórica da VH $-\ \text{IV}_t$: média de "
-            r"$\text{VH}_{t+1:t+30}$ nos alvos conhecidos na origem, menos a IV de $t$. $R^2_{\text{fora}}$ "
-            r"contra a média histórica do BVRP, nas janelas expansiva e móvel (730 dias); Clark--West unilateral "
+    nota = (r"Alvo: $\text{RBVRP}_t = \text{RV}_{t+1:t+30} - \text{IV}_t$; 987 previsões, de 21/06/2023 a "
+            r"03/03/2026. Direta: o modelo prevê o RBVRP. $\hat f(X_t) - \text{IV}_t$: o modelo prevê "
+            r"$\text{RV}_{t+1:t+30}$, e a IV de $t$ é subtraída. $D_t$: indicadora do regime de alta volatilidade "
+            r"(corte fixo) como variável a mais. Média histórica da RV $-\ \text{IV}_t$: média de "
+            r"$\text{RV}_{t+1:t+30}$ nos alvos conhecidos na origem, menos a IV de $t$. $R^2_{\text{fora}}$ "
+            r"contra a média histórica do RBVRP, nas janelas expansiva e móvel (730 dias); Clark--West unilateral "
             r"(expansiva), com HAC de 31 defasagens. Última coluna: média do BVRP previsto nas datas em que o "
-            r"BVRP realizado foi positivo, em p.p.")
+            r"RBVRP foi positivo, em p.p.")
     gravar(os.path.join(dir_tab, "tab_previsao_formas.tex"),
-           tabela(r"Previsão do BVRP: forma direta e forma $\hat f(X_t) - \text{IV}_t$.", "tab:retnl-previsao",
+           tabela(r"Previsão do RBVRP: forma direta e forma $\hat f(X_t) - \text{IV}_t$.", "tab:retnl-previsao",
                   "lrrrrr", r"Modelo & $R^2_{\text{fora}}$ & $R^2_{\text{fora}}$ (móvel) & $p$ (CW) & "
                   r"Negativas & BVRP $> 0$", linhas, nota))
 
@@ -240,7 +240,7 @@ def main():
                r"$h$ & $\hat\beta_h$ & EP & $p$ & $R^2$ & $\lambda$ & $p$")
         nota = (r"$R_{t+h} = \alpha_h + \beta_h\,\widehat{\text{BVRP}}_t + \varepsilon_{t+h}$, com "
                 r"$\widehat{\text{BVRP}}_t = \hat f(X_t) - \text{IV}_t$ e $\hat f$ a floresta aleatória para "
-                r"$\text{VH}_{t+1:t+30}$ (janela expansiva); 987 datas. $\hat\beta_h$ e EP em pontos percentuais de "
+                r"$\text{RV}_{t+1:t+30}$ (janela expansiva); 987 datas. $\hat\beta_h$ e EP em pontos percentuais de "
                 r"retorno por ponto percentual de BVRP previsto. HAC: Newey--West com $h+1$ defasagens. Bootstrap: 999 "
                 r"reamostragens em blocos de 60 dias; $\lambda$ é a razão entre a média dos $\beta^*$ e $\hat\beta_h$, "
                 r"e o valor-$p$ usa o EP do bootstrap dividido por $\lambda$; com $\lambda \le 0$, a correção não é "

@@ -2,26 +2,21 @@
 \addcontentsline{toc}{chapter}{Abstract}
 
 This dissertation studies the Bitcoin volatility risk premium (BVRP), the
-difference between the expected volatility over the following 30 days and
-the implied volatility of Deribit's DVOL, using daily data from March
-2021 to March 2026. Measured with realized volatility, the premium is negative
-on average ($-8.76$ percentage points): implied volatility typically exceeds
-subsequent realized volatility.
-Linear and machine learning models have lower out-of-sample errors than the
-historical mean in the expanding window, but the model confidence set does not
-separate them from it. We find no evidence that the variables available at $t$
-predict Bitcoin log returns over 1 to 60 days, either with a linear model or
-with a random forest. The Ridge-forecast BVRP is negatively related to returns
-at all six horizons, in the direction expected by the literature, but no horizon
-is significant after the Holm adjustment, whether the forecast is treated as
-data or as a generated regressor.
-In the form in which the random forest forecasts realized volatility and
-subtracts implied volatility, it forecasts the premium worse than the historical
-mean, a result sensitive to the set of variables, and the BVRP it forecasts is
-unrelated to returns. No trading rule outperforms buy-and-hold robustly: the
-direction that leads in Sharpe ratio changes across neighboring quantiles and
-volatility regimes. With few independent observations, the lack of rejection
-is absence of evidence, not evidence of absence of predictability.
+difference between the expected volatility over the following 30 days and the
+implied volatility of Deribit's DVOL, using daily data from March 2021 to March
+2026. Measured with realized volatility, the premium is negative on average
+($-8.76$ percentage points). Linear and machine learning models have lower
+out-of-sample errors than the historical mean in the expanding window, but the
+model confidence set does not separate them from it. The random forest that
+forecasts realized volatility and subtracts implied volatility errs more than
+the historical mean, a result sensitive to the set of variables. We find no
+evidence that the variables available at $t$ predict Bitcoin log returns over 1
+to 60 days, with either a linear model or a random forest. The Ridge-forecast
+BVRP is negatively related to returns at all six horizons, as in the literature,
+but no horizon is significant after the Holm adjustment, even when the forecast
+is treated as a generated regressor. No trading rule outperforms buy-and-hold
+robustly. With few independent observations, the lack of rejection is absence of
+evidence, not evidence of absence of predictability.
 
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} Bitcoin; volatility risk premium; implied volatility; DVOL; return predictability; machine learning.
