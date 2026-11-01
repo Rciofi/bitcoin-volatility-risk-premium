@@ -16,10 +16,10 @@ retornos do Bitcoin.
 
 A volatilidade implícita (IV) representa a
 expectativa de mercado, no mundo neutro ao risco, sobre a variabilidade futura
-do preço do ativo subjacente. O índice DVOL da Deribit, como o VIX, é a raiz da
+do preço do ativo subjacente. O índice DVOL da Deribit é a raiz da
 variância esperada no mundo neutro ao risco:
 \begin{equation}
-\text{IV}_t^2 = \mathbb{E}^*(\text{RV}^2_{t+1:t+h} \mid I_t),
+\text{IV}_t^2 = \mathbb{E}^*(\text{RV}^2_{t+1:t+h} | I_t),
 \label{eq:refer-iv2}
 \end{equation}
 em que $\text{RV}^2_{t+1:t+h}$ é a variância realizada entre $t+1$ e $t+h$
@@ -39,9 +39,8 @@ incorpora também os saltos e, por isso, reflete assimetria, curtose e risco de
 cauda \citep{carr2009variance}. Assim, os seguintes fatores podem influenciar a IV:
 
 \begin{itemize}
-    \item \textbf{demanda por proteção}: a procura por proteção contra quedas,
-          feita com opções de venda ou, pela paridade de compra e venda, com
-          opções de compra \citep{hull2018options}, entra na formação dos
+    \item \textbf{demanda por proteção}: a procura por proteção contra quedas
+          entra na formação dos
           preços das opções e, portanto, da IV, sobretudo em preços de
           exercício fora do dinheiro;
     \item \textbf{estrutura de \textit{skew}/\textit{smile}}: a IV varia entre
@@ -72,7 +71,7 @@ literatura sobre superfícies de volatilidade \citep{gatheral2011volsurface}.
 A volatilidade realizada é uma medida \textit{ex post} da variabilidade dos
 retornos de um ativo, construída sob a medida física. A variância realizada
 entre $t+1$ e $t+h$ soma os log-retornos diários ao quadrado e anualiza o
-resultado, como na variância mensal calculada com dados diários por
+resultado, como em
 \citet{french1987expected}:
 \[
 \text{RV}^2_{t+1:t+h} = \frac{365}{h} \sum_{j=1}^{h} r_{t+j}^2,
@@ -81,11 +80,10 @@ em que $r_t = \ln(P_t / P_{t-1})$ é o log-retorno diário do Bitcoin, e o fator
 de anualização de 365 dias reflete a negociação contínua do mercado. A
 volatilidade realizada, $\text{RV}_{t+1:t+h}$, é a raiz dessa quantidade, na
 mesma unidade da IV. A mesma fórmula, aplicada aos $h$ dias que terminam em
-$t$, dá a volatilidade histórica, $\text{VH}_{t-h+1:t}$, conhecida em $t$: R
-indica a janela futura, e H, a passada.
+$t$, dá a volatilidade histórica, $\text{VH}_{t-h+1:t}$, conhecida em $t$.
 
-Usamos $h = 30$ dias corridos no prêmio, o mesmo horizonte da
-volatilidade implícita; janelas de 1, 5, 60 e 90 dias aparecem apenas como
+Para calcular o prêmio de volatilidade, usamos $h = 30$ dias corridos, como na
+volatilidade implícita; janelas de 1, 5, 10, 60 e 90 dias aparecem apenas como
 variáveis explicativas nos capítulos de previsão.
 
 A literatura clássica de volatilidade realizada, especialmente os trabalhos de
@@ -99,13 +97,13 @@ volatilidade, fatos estilizados também observados em criptoativos.
 O prêmio de risco de volatilidade (VRP) pode ser interpretado como a
 compensação exigida pelos investidores para assumir risco de volatilidade.
 Formalmente, um prêmio de risco é a diferença entre a expectativa no mundo
-físico e a expectativa no mundo neutro ao risco. Em volatilidade, o lado
+físico e a expectativa no mundo neutro ao risco. No caso da volatilidade, o lado
 neutro ao risco é a volatilidade implícita, a raiz da variância implícita da
 equação~\eqref{eq:refer-iv2}, e, para um horizonte de $h$ dias, o prêmio,
 medido em volatilidade, é
 
 \begin{equation}
-\text{VRP}_t = \mathbb{E}(\text{RV}_{t+1:t+h} \mid I_t) - \text{IV}_t,
+\text{VRP}_t = \mathbb{E}(\text{RV}_{t+1:t+h} | I_t) - \text{IV}_t,
 \label{eq:refer-vrp-def}
 \end{equation}
 em que $\mathbb{E}$ denota a expectativa no mundo físico. A diferença entre a
@@ -114,15 +112,15 @@ raiz da variância esperada e a volatilidade esperada é de segunda ordem e não
 
 O BVRP é o prêmio de risco de volatilidade do Bitcoin, com $h = 30$ dias e a
 IV dada pelo índice DVOL da Deribit:
-$\text{BVRP}_t = \mathbb{E}(\text{RV}_{t+1:t+30} \mid I_t) - \text{IV}_t$. Como a
+$\text{BVRP}_t = \mathbb{E}(\text{RV}_{t+1:t+30} | I_t) - \text{IV}_t$. Como a
 expectativa física não é observável, medimos o prêmio pela sua
 realização,
 \[
 \text{RBVRP}_t = \text{RV}_{t+1:t+30} - \text{IV}_t,
 \]
 calculada com os retornos de $t+1$ a $t+30$. Como
-$\mathbb{E}(\text{RBVRP}_t \mid I_t) = \text{BVRP}_t$, o RBVRP é uma observação
-ruidosa do BVRP, e o ruído é a diferença entre a volatilidade realizada e a
+$\mathbb{E}(\text{RBVRP}_t | I_t) = \text{BVRP}_t$, o RBVRP é uma observação
+ruidosa do BVRP, e o ruído é a diferença entre as volatilidades realizada e
 esperada. O RBVRP de $t$ só é conhecido em $t+30$; por isso, nada que seja
 usado como informação disponível em $t$ nos capítulos seguintes depende dele.
 
@@ -130,7 +128,7 @@ Uma alternativa comum na literatura é substituir a expectativa física pela
 volatilidade observada no passado recente: \citet{bollerslev2009expected}, por
 exemplo, medem o prêmio de variância com a variância realizada do mês
 anterior. A hipótese subjacente é a de passeio aleatório sem deriva para a
-volatilidade, $\mathbb{E}(\text{RV}_{t+1:t+30} \mid I_t) = \text{VH}_{t-29:t}$,
+volatilidade, $\mathbb{E}(\text{RV}_{t+1:t+30} | I_t) = \text{VH}_{t-29:t}$,
 e o prêmio é estimado por
 \[
 \text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t,
@@ -143,11 +141,11 @@ de previsão da variância. O Capítulo~\ref{chap:previsao_bvrp} estima o BVRP
 com um conjunto mais amplo de variáveis conhecidas em $t$, entre elas o
 próprio HBVRP.
 
-A literatura empírica sobre prêmios de risco de volatilidade tem documentado, em múltiplos mercados e horizontes, que a volatilidade implícita supera em média a realizada, isto é, que o prêmio é negativo em média. \citet{carr2009variance} formalizam a decomposição do retorno de variância em prêmio de risco e variação esperada, fornecendo o arcabouço metodológico que define o VRP como diferença entre medidas neutra ao risco e física. Para o mercado de ações, \citet{bollerslev2009expected} documentam, no contexto do S\&P~500, que o VRP é sistematicamente negativo e exibe poder preditivo para retornos de mercado em horizontes intermediários. \citet{bollerslev2014international} replicam esse achado em diversos índices acionários internacionais. \citet{bali2009volatilitypremium} mostram, no corte transversal de ações individuais, uma relação negativa e significante entre o retorno esperado e o \textit{spread} entre a volatilidade realizada e a implícita. Os dois trabalhos que estudam o prêmio de volatilidade do Bitcoin com dados da Deribit \citep{alexanderImeraj2019, almeida2024cryptoVRP} e um trabalho relacionado \citep{han2026price} são discutidos na introdução (Capítulo~\ref{chap:introducao}), junto com o que acrescentamos a eles.
+A literatura empírica sobre prêmios de risco de volatilidade documenta, em múltiplos mercados e horizontes, que a volatilidade implícita supera em média a realizada, isto é, que o prêmio é negativo em média. \citet{carr2009variance} formalizam a decomposição do retorno de variância em prêmio de risco e variação esperada, fornecendo o arcabouço metodológico que define o VRP como diferença entre medidas neutra ao risco e física. Para o mercado de ações, \citet{bollerslev2009expected} documentam, no contexto do S\&P~500, que o VRP é sistematicamente negativo e exibe poder preditivo para retornos de mercado em horizontes intermediários. \citet{bollerslev2014international} replicam esse achado em diversos índices acionários internacionais. \citet{bali2009volatilitypremium} mostram, no corte transversal de ações individuais, uma relação negativa e significante entre o retorno esperado e o \textit{spread} entre a volatilidade realizada e a implícita. Os dois trabalhos que estudam o prêmio de volatilidade do Bitcoin com dados da Deribit \citep{alexanderImeraj2019, almeida2024cryptoVRP} e um trabalho relacionado \citep{han2026price} são discutidos no Capítulo~\ref{chap:introducao}.
 
-Adotamos a convenção da volatilidade física menos a implícita, seguindo essa literatura, no BVRP e nas suas duas estimativas, o RBVRP e o HBVRP. Sob esta convenção, valores negativos correspondem ao estado típico em que a volatilidade implícita supera a volatilidade física --- interpretação consistente com um prêmio pago pelos compradores de opções como proteção contra choques de variância. Quanto mais negativo o BVRP, maior o prêmio de seguro embutido nos preços de opções. Episódios de RBVRP positivo ($\text{RV} > \text{IV}$) representam situações em que a volatilidade dos 30 dias seguintes supera a antecipada pelo mercado, tipicamente associadas a choques exógenos, liquidações em cascata ou movimentos abruptos não precificados.
+Adotamos a convenção da volatilidade física menos a implícita. Sob esta convenção, valores negativos correspondem ao estado típico em que a volatilidade implícita supera a volatilidade física --- interpretação consistente com um prêmio pago pelos compradores de opções como proteção contra choques de variância. Quanto mais negativo o BVRP, maior o prêmio de seguro embutido nos preços de opções. Episódios de RBVRP positivo ($\text{RV} > \text{IV}$) representam situações em que a volatilidade dos 30 dias seguintes supera a antecipada pelo mercado, tipicamente associadas a choques exógenos, liquidações em cascata ou movimentos abruptos não precificados.
 
-A literatura também documenta que a volatilidade exibe persistência temporal elevada, com memória longa \citep{corsi2009har}. Por um lado, espera-se menos persistência no RBVRP do que nas medidas de volatilidade, porque boa parte dessa persistência é comum à volatilidade realizada e à implícita e se cancela na diferença. Por outro lado, como o RBVRP mede diariamente volatilidades realizadas de 30 dias, espera-se mais persistência do que na frequência mensal, por conta da sobreposição de 29 dias entre datas vizinhas. Essa persistência justifica os procedimentos econométricos adotados nos capítulos seguintes: erros-padrão de Newey--West calibrados ao horizonte e inferência por reamostragem. \citet{stambaugh1999} mostra que, quando o regressor de uma regressão preditiva é persistente e suas inovações se correlacionam com as do retorno, o estimador de MQO do coeficiente é viesado em amostras finitas, e o erro-padrão convencional não capta esse viés. A reamostragem em blocos aproxima a distribuição do estimador em amostra finita e permite avaliar a inferência nesse caso.
+A literatura também documenta que a volatilidade exibe persistência temporal elevada, com memória longa \citep{corsi2009har}. Por um lado, espera-se menos persistência no RBVRP do que nas medidas de volatilidade, porque boa parte dessa persistência é comum entre as volatilidades realizada e implícita. Por outro lado, como o RBVRP mede diariamente volatilidades realizadas de 30 dias, espera-se mais persistência do que na frequência mensal, por conta da sobreposição de 29 dias entre dias consecutivos. Essa persistência justifica os procedimentos econométricos adotados nos capítulos seguintes: erros-padrão de Newey--West calibrados ao horizonte e inferência por reamostragem em blocos. \citet{stambaugh1999} mostra que, quando o regressor de uma regressão preditiva é persistente e suas inovações se correlacionam com as do retorno, o estimador de MQO do coeficiente é enviesado em amostras finitas. A reamostragem em blocos aproxima a distribuição do estimador em amostra finita e torna a inferência válida nesse caso.
 
 Do ponto de vista teórico, a distinção entre medida neutra ao risco (associada a
 preços de opções) e medida física (associada a retornos observados) implica que
@@ -242,7 +240,7 @@ tradicionais; sobre superfícies de volatilidade em geral, ver
 \subsection{O índice DVOL e a comparação com o VIX}
 \label{sec:refer-dvol}
 
-O índice DVOL da Deribit constitui medida de volatilidade implícita análoga, em sua intenção, ao VIX da Cboe. Conceitualmente, ambos buscam sintetizar a expectativa de mercado sobre a variabilidade futura do ativo subjacente em horizonte de 30 dias, extraída dos preços de opções vivas por um método livre de modelo. Formalmente, o DVOL é construído via integração ponderada dos preços de opções fora do dinheiro com vencimentos próximos a 30 dias, de modo análogo à formulação proposta por \citet{carr2009variance} para o conceito de variância neutra ao risco:
+O índice DVOL da Deribit constitui medida de volatilidade implícita análoga ao VIX da Cboe. Conceitualmente, ambos buscam sintetizar a expectativa de mercado sobre a variabilidade futura do ativo subjacente em horizonte de 30 dias, extraída dos preços de opções vivas por um método livre de modelo. Formalmente, o DVOL é construído via integração ponderada dos preços de opções fora do dinheiro com vencimentos próximos a 30 dias, de modo análogo à formulação proposta por \citet{carr2009variance} para o conceito de variância neutra ao risco:
 
 \begin{equation}
 \text{DVOL}_t^2 = \frac{2}{\tau} \cdot e^{r\tau} \int_0^{\infty} \frac{Q(K)}{K^2} \, dK,
@@ -254,11 +252,11 @@ Quatro diferenças metodológicas e institucionais distinguem o DVOL do VIX. Pri
 
 \section{Aprendizado de máquina em finanças}
 
-Modelos de aprendizado de máquina têm se tornado ferramentas cada vez mais
+Métodos de aprendizado de máquina têm se tornado ferramentas cada vez mais
 comuns na pesquisa empírica em finanças, especialmente em aplicações de previsão
 de retornos e volatilidade. Em contextos com múltiplas variáveis explicativas,
 possíveis não linearidades e interações complexas, métodos flexíveis podem
-superar especificações lineares tradicionais. Trabalhos como \citet{Gu2020EmpiricalML}
+superar especificações lineares tradicionais. Por exemplo, \citet{Gu2020EmpiricalML}
 mostram que modelos baseados em árvores, redes neurais e técnicas de regularização
 são capazes de capturar relações não lineares e de alta dimensão entre
 variáveis explicativas e retornos de ativos.
@@ -300,13 +298,12 @@ O Ridge utiliza penalidade $\ell_2$:
 \]
 Diferentemente do LASSO, o Ridge retém todos os preditores, mas encolhe seus
 coeficientes em direção a zero, sendo especialmente útil na presença de
-multicolinearidade. Aqui, ambos os métodos funcionam como estimadores
-lineares intermediários entre a regressão por MQO irrestrita e as abordagens
-baseadas em árvores.
+multicolinearidade.
 
 \subsection{Floresta aleatória}
 
-A floresta aleatória é um método de \textit{bagging} que cria múltiplas árvores de
+A floresta aleatória é um método de agregação por \textit{bootstrap}
+(\textit{bagging}) que cria múltiplas árvores de
 decisão \citep{breiman2001randomforest}, cada uma treinada em uma amostra
 \textit{bootstrap} dos dados. Trata-se de um dos algoritmos mais consagrados da
 literatura de aprendizado de máquina, amplamente utilizado em aplicações
@@ -329,7 +326,7 @@ correlação entre árvores e tende a melhorar a generalização fora da amostra
 O \textit{gradient boosting} é uma técnica de \textit{ensemble} que constrói
 árvores de decisão sequencialmente, de modo que cada nova árvore busca corrigir
 os erros residuais das árvores anteriores \citep{friedman2001gradientboosting}.
-Diferentemente da floresta aleatória, que utiliza \textit{bagging} com árvores
+Diferentemente da floresta aleatória, que agrega árvores
 independentes, o \textit{gradient boosting} realiza otimização sequencial sobre
 uma função de perda, resultando em maior sensibilidade a padrões sutis e
 relações não lineares.

@@ -34,7 +34,7 @@ Capítulo~\ref{chap:previsao_bvrp}, de 21/06/2023 a 03/03/2026.
 A especificação é preditiva: $\beta_h$ mede a capacidade das variáveis
 conhecidas em $t$ de antecipar o retorno dos $h$ dias seguintes. A hipótese
 nula é $\beta_h = 0$, isto é, que as 15 variáveis não preveem, em conjunto, o
-retorno. Os retornos de datas vizinhas se sobrepõem em $h-1$ dias, o que induz
+retorno. Os retornos iniciados em dias consecutivos se sobrepõem em $h-1$ dias, o que induz
 autocorrelação nos erros e reduz a informação efetiva da amostra: em $h = 60$,
 as 987 datas contêm só cerca de 16 períodos sem sobreposição.
 
@@ -68,7 +68,7 @@ ter tamanho distorcido sob mudanças de regime de volatilidade, que tornam $y$
 não estacionário; o apêndice de tamanho e poder discute esse ponto. O segundo
 é o bootstrap de pares $(X_t, y_t)$ em blocos circulares \citep{politis1992circular} de $\max(30, 2h)$
 dias, com 1.999 reamostragens e $W^*$ centrado em $\hat\beta_h$, que não
-rejeita demais: seu tamanho fica perto do nominal em $h = 1$, de 4,2\% a 5,7\%
+rejeita excessivamente: seu tamanho fica perto do nominal em $h = 1$, de 4,2\% a 5,7\%
 nos 15 previsores, e é conservador em $h = 30$ e $h = 60$, de 0,1\% a 2,5\%.
 
 Como testamos seis horizontes, os valores-$p$ são ajustados pelo
@@ -172,7 +172,7 @@ superior conservador para o erro-padrão, não muda a conclusão: em $h = 1$, o
 valor-$p$ é 0,096 (ajustado, 0,576) e, com o coeficiente padronizado, 0,0495
 (ajustado, 0,297), contra os valores ajustados de 0,260 na rotação e 0,078 no
 bootstrap. O bootstrap do
-fator único rejeita demais sob a hipótese nula: com o Ridge, seu tamanho a 5\%
+fator único rejeita excessivamente sob a hipótese nula: com o Ridge, seu tamanho a 5\%
 vai de 7,4\% a 7,5\% em $h = 1$, de 7,5\% a 7,9\% em $h = 30$ e de 8,6\% a
 9,3\% em $h = 60$; com a floresta, de 6,7\% a 10,0\% em $h = 1$ e de 10,0\% a
 11,3\% em $h = 60$. O teste nos seis horizontes de uma vez, com a

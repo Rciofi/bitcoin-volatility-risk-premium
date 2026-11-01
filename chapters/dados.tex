@@ -65,7 +65,7 @@ Os testes formais de estacionariedade confirmam que o preço de fechamento do Bi
 
 A persistência do prêmio depende da frequência em que é medida. Na série
 diária, a autocorrelação de primeira ordem é de $0{,}96$ no RBVRP e de $0{,}94$
-no HBVRP, alta em parte porque as volatilidades de datas vizinhas compartilham
+no HBVRP, alta em parte porque as volatilidades de dias consecutivos compartilham
 29 dos 30 retornos diários. A Tabela~\ref{tab:dados-acf-mensal} elimina essa
 sobreposição: com uma data a cada 30 dias, há 30 pontos de partida possíveis,
 cada um com 60 ou 61 observações. Nessa série mensal, a autocorrelação de
@@ -87,7 +87,7 @@ antecipado na Seção~\ref{sec:refer-vrp-teorico}.
 
 A hipótese formal que testamos (H1) é que o prêmio é negativo em média,
 $\mathbb{E}(\text{BVRP}_t) < 0$. Como
-$\mathbb{E}(\text{RBVRP}_t \mid I_t) = \text{BVRP}_t$, a lei das expectativas
+$\mathbb{E}(\text{RBVRP}_t | I_t) = \text{BVRP}_t$, a lei das expectativas
 iteradas dá $\mathbb{E}(\text{RBVRP}_t) = \mathbb{E}(\text{BVRP}_t)$: H1
 equivale a dizer que a volatilidade implícita supera, em média, a volatilidade
 realizada nos 30 dias seguintes. O teste compara a média do RBVRP com zero,
@@ -97,8 +97,8 @@ alvos vizinhos. A média é de $-8{,}76$ p.p., com erro-padrão de $1{,}70$ e
 estatística $t$ de $-5{,}15$ (valor-$p$ de $2{,}6 \times 10^{-7}$): o prêmio é
 significativamente negativo. Dois testes de robustez confirmam o resultado.
 Primeiro, a estatística $t$ fica entre $-8{,}10$ e $-4{,}97$ quando o número de
-defasagens vai de 7 --- a regra automática de \citet{newey1994automatic},
-padrão do pacote utilizado --- a 60, o dobro da sobreposição. Segundo, numa amostra sem sobreposição,
+defasagens vai de 7 --- a regra automática de \citet{newey1994automatic}
+--- a 60, o dobro da sobreposição. Segundo, numa amostra sem sobreposição,
 com uma observação a cada 30 dias ($N = 61$), a média é de $-10{,}64$ p.p. e a
 estatística $t$ simples, de $-4{,}29$; nos 30 pontos de partida possíveis, ela
 fica entre $-4{,}55$ e $-3{,}26$. O HBVRP leva à mesma conclusão (média de
@@ -261,10 +261,10 @@ dinâmica do BVRP, justificando a adoção de abordagens que permitam variação
 temporal e efeitos de regime nos capítulos subsequentes.
 
 % =========================================================
-\section[Relações iniciais entre prêmio de risco de volatilidade e retornos]{Relações iniciais entre prêmio de risco de \mbox{volatilidade} e retornos}
+\section{Prêmio de risco de volatilidade e retornos}
 \label{sec:dados-bvrp-retornos}
 
-Por fim, esta seção examina a relação exploratória entre o prêmio de risco de
+Esta seção examina a relação exploratória entre o prêmio de risco de
 volatilidade do Bitcoin e os retornos futuros do ativo. A
 Figura~\ref{fig:dados-bvrp-retorno-30d} apresenta o gráfico de dispersão entre o
 HBVRP observado em $t$ e o log-retorno do Bitcoin
@@ -319,10 +319,10 @@ log-retorno de $h$ dias é exatamente a soma dos log-retornos diários de $t+1$
 a $t+h$, o que torna os horizontes comparáveis entre si; é a mesma
 propriedade que permite construir a variância de um período somando os
 quadrados dos log-retornos diários, nas volatilidades realizada e histórica.
-O retorno simples, $P_{t+h}/P_t - 1$, é o retorno efetivo de uma posição no
+O retorno simples, $(P_{t+h}/P_t) - 1$, é o retorno efetivo de uma posição no
 ativo; o Apêndice~\ref{app:b2} compara os resultados com os dois retornos.
 
-A variável-alvo do Capítulo~\ref{chap:previsao_bvrp} é o RBVRP,
+A variável-alvo do Capítulo~\ref{chap:previsao_bvrp} é
 $\text{RBVRP}_t = \text{RV}_{t+1:t+30} - \text{IV}_t$, definido na
 Seção~\ref{sec:refer-vrp-teorico}. Ele só é conhecido em $t+30$ e, por isso, nunca
 entra como variável explicativa. A estimativa do prêmio conhecida em $t$ é o

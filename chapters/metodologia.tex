@@ -107,7 +107,7 @@ explicativas,
 em que $X_t$ reúne as 15 variáveis da Seção~\ref{sec:dados-variaveis}. No
 modelo linear, $f(X_t) = X_t'\gamma$, estimado por MQO, Ridge ou LASSO; nos
 modelos em árvore, $f$ é estimada por floresta aleatória ou por XGBoost.
-Como $\mathbb{E}(\text{RBVRP}_t \mid I_t) = \text{BVRP}_t$, a previsão
+Como $\mathbb{E}(\text{RBVRP}_t | I_t) = \text{BVRP}_t$, a previsão
 $\hat f(X_t)$ é uma estimativa do BVRP; o texto a denota
 $\widehat{\text{BVRP}}_t$ e a chama de BVRP previsto.
 Os modelos de referência, com que as previsões são comparadas fora da
@@ -165,7 +165,7 @@ BVRP previsto pela floresta.
 \section{Inferência estatística}
 \label{sec:met-inferencia}
 
-Os retornos de $h$ dias de datas vizinhas compartilham $h-1$ retornos diários,
+Os retornos de $h$ dias iniciados em dias consecutivos compartilham $h-1$ retornos diários,
 e os alvos de 30 dias compartilham até 29. A sobreposição permanece nos dados e
 induz autocorrelação nos erros, que não reflete necessariamente dependência
 econômica. O erro-padrão HAC de Newey--West não elimina esse problema: ele o
@@ -239,7 +239,7 @@ conjunto. A distribuição vem de um bootstrap com blocos móveis de 60 dias, ma
 longos que a sobreposição de 30 dias dos alvos, com 9.999 reamostragens; o
 nível principal é de 10\%. Como sensibilidade, repetimos o
 procedimento com blocos de 30 e 90 dias, com a estatística $T_R$ (o maior
-desvio padronizado entre dois modelos) e com o nível de 25\%. O conjunto inicial reúne os cinco modelos e três
+desvio padronizado entre dois modelos) e com o nível de 25\%. O conjunto inicial reúne os cinco métodos e três
 modelos de referência: a média histórica, o HBVRP e o prêmio realizado
 defasado. O teste de \citet{diebold1995comparing}, com perda quadrática,
 alternativa bilateral e o mesmo erro-padrão HAC, fica para comparações entre

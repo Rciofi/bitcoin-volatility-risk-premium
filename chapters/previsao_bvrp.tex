@@ -9,13 +9,13 @@ deriva para a volatilidade aproxima mal a realização do prêmio. O
 BVRP previsto aqui é o regressor dos Capítulos~\ref{chap:retornos_linear}
 e~\ref{chap:retornos_nao_linear}.
 
-Na janela expansiva, os cinco modelos têm erro quadrático fora da amostra
+Na janela expansiva, os cinco métodos têm erro quadrático fora da amostra
 menor que o da média histórica; o Ridge, com o menor erro, reduz o da média em
 22,5\%. O teste de \citet{clark2007approximately} rejeita a 5\%, para os cinco, a
 hipótese de que as variáveis não acrescentam informação à média. A
 previsibilidade, porém, é modesta: o \textit{model confidence set} (MCS) de
-\citet{hansen2011model} não separa os cinco modelos entre si nem da média
-histórica, as previsões ficam próximas da média e nenhum modelo antecipa os
+\citet{hansen2011model} não separa os cinco métodos entre si nem da média
+histórica, as previsões ficam próximas da média e nenhum método antecipa os
 episódios de prêmio positivo. As duas referências ingênuas, o HBVRP e o prêmio
 realizado defasado, erram mais que a média e ficam fora do conjunto. A relação entre as variáveis e o prêmio muda com o regime de
 volatilidade dentro da amostra, primeira evidência de não linearidade, mas
@@ -62,7 +62,7 @@ dados, e o HBVRP segue como modelo de referência
 \input{tables/previsao_bvrp/tab_dicionario}
 
 % =========================================================
-\section{Modelos e hiperparâmetros}
+\section{Métodos e hiperparâmetros}
 \label{sec:prev-modelos}
 
 Estimamos $f$ na equação~\eqref{eq:met-previsao-bvrp} por cinco
@@ -103,7 +103,7 @@ no XGBoost, contra 4,5 no Ridge.
 
 A Tabela~\ref{tab:prev-resultados} resume o desempenho; a
 Seção~\ref{sec:met-avaliacao} define as métricas e os testes. Na janela
-expansiva, todos os modelos têm $R^2_{\text{fora}}$ positivo: 0,225 no Ridge,
+expansiva, todos os métodos têm $R^2_{\text{fora}}$ positivo: 0,225 no Ridge,
 0,153 na floresta aleatória, 0,122 no LASSO, 0,111 no XGBoost e 0,082 no MQO.
 As duas referências ingênuas erram mais que a média histórica: o HBVRP tem
 $R^2_{\text{fora}} = -0{,}51$, e o prêmio realizado defasado, $-1{,}00$. O
@@ -113,11 +113,11 @@ seguintes.
 \input{tables/previsao_bvrp/tab_resultados}
 
 O teste de Clark--West contra a média histórica rejeita a igualdade a 5\% para
-os cinco modelos: Ridge ($p = 0{,}0002$), floresta ($0{,}0006$), MQO
+os cinco métodos: Ridge ($p = 0{,}0002$), floresta ($0{,}0006$), MQO
 ($0{,}0008$), XGBoost ($0{,}002$) e LASSO ($0{,}022$). O MCS, com nível de
 10\%, exclui as duas referências ingênuas (HBVRP, $p = 0{,}001$; prêmio
 realizado defasado, $p < 0{,}001$) e mantém no conjunto
-os cinco modelos e a média histórica. O Ridge, de menor erro, é o último a
+os cinco métodos e a média histórica. O Ridge, de menor erro, é o último a
 sobrar; a média histórica tem o menor valor-$p$ entre os seis, 0,20.
 
 Os dois procedimentos respondem a perguntas diferentes. O Clark--West compara
@@ -136,15 +136,15 @@ A permanência da média histórica no conjunto está no limite. Com a estatíst
 $T_{\max}$, seu valor-$p$ é de 0,26, 0,20 e 0,104 com blocos de 30, 60 e 90
 dias; com a estatística $T_R$, de 0,15, 0,100 e 0,031. A 10\%, ela permanece
 em cinco das seis combinações e sai só com a $T_R$ e blocos de 90 dias; os
-cinco modelos permanecem em todas. A 25\%, a
+cinco métodos permanecem em todas. A 25\%, a
 média só permanece com a $T_{\max}$ e blocos de 30 dias, e, com a $T_R$, só o
 Ridge fica no conjunto. As referências ingênuas ficam fora em todas as
 combinações.
 
 Na janela móvel, os $R^2_{\text{fora}}$ são menores, e o maior é o da
 floresta aleatória (0,096, contra 0,090 do Ridge; $-0{,}045$ no MQO). O
-Clark--West rejeita a 5\% para todos os modelos menos o LASSO
-($p = 0{,}058$), e o MCS mantém os cinco modelos e a média histórica no
+Clark--West rejeita a 5\% para todos os métodos menos o LASSO
+($p = 0{,}058$), e o MCS mantém os cinco métodos e a média histórica no
 conjunto em todas as combinações de bloco, estatística e nível; a floresta é
 a última a sobrar. Descartar as
 observações mais antigas piora a previsão, o que favorece a janela expansiva.
@@ -158,11 +158,11 @@ média histórica ($p = 0{,}024$ e $0{,}029$). Na janela móvel, têm 0,104 e
 dele ($p \ge 0{,}55$) nem da média histórica ($p = 0{,}12$ e $0{,}14$).
 
 A Figura~\ref{fig:prev-previsoes} mostra o RBVRP e as previsões do Ridge, da
-floresta e das duas referências ingênuas. As previsões dos modelos ficam
+floresta e das duas referências ingênuas. As previsões dos métodos ficam
 próximas da média e não acompanham os picos. Fora da amostra, o RBVRP tem média
 de $-5{,}3$ p.p. e é positivo em 290 das 987 datas (29\%); nessas datas, a
-previsão média é negativa em todos os modelos, de $-2{,}5$ p.p. no MQO a
-$-8{,}7$ p.p. no LASSO ($-4{,}5$ p.p. no Ridge). Nenhum modelo antecipa os
+previsão média é negativa em todos os métodos, de $-2{,}5$ p.p. no MQO a
+$-8{,}7$ p.p. no LASSO ($-4{,}5$ p.p. no Ridge). Nenhum método antecipa os
 episódios de prêmio positivo, como o de janeiro de 2026, em que o RBVRP chega a
 46 p.p. As previsões encolhem para a média porque a previsibilidade é baixa.
 
@@ -257,10 +257,10 @@ o BVRP previsto e os retornos.
 \label{sec:prev-sintese}
 
 As variáveis disponíveis em $t$ contêm informação sobre o RBVRP dos 30 dias
-seguintes: os cinco modelos têm erro fora da amostra menor que o da média
+seguintes: os cinco métodos têm erro fora da amostra menor que o da média
 histórica, e o Clark--West rejeita a 5\% para todos na janela expansiva. A
 previsibilidade é modesta: o MCS exclui as referências ingênuas, mas não separa
-os modelos da média histórica, e as previsões ficam próximas dela. Na janela
+os métodos da média histórica, e as previsões ficam próximas dela. Na janela
 expansiva, o Ridge tem o menor erro, por encolher a previsão quando o sinal é
 fraco; na móvel, a floresta aleatória fica à frente, sem diferença
 estatisticamente distinguível (Diebold--Mariano, $p = 0{,}91$). Os capítulos

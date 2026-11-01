@@ -9,8 +9,7 @@ incerteza é muito maior que nos mercados tradicionais. Entre 2017 e 2022, a
 volatilidade implícita média das opções de Bitcoin foi de 82\% a.a., muito
 acima da do S\&P~500 \citep{almeida2024cryptoVRP}. As
 opções de Bitcoin se concentram na Deribit, a maior bolsa de derivativos de
-criptoativos e a principal fonte de dados dos estudos sobre essas opções
-\citep{almeida2024cryptoVRP}. Em 2019 e 2020, quase toda a negociação de opções
+criptoativos e a principal fonte de dados dos estudos sobre essas opções. Em 2019 e 2020, quase toda a negociação de opções
 de Bitcoin ocorria nela \citep{alexanderImeraj2019}. Desde 24 de março de 2021,
 a Deribit publica o DVOL, índice de volatilidade implícita de 30 dias
 construído a partir dos preços dessas opções \citep{han2026price}.
@@ -27,12 +26,9 @@ medimos o prêmio pela sua realização,
 $\text{RBVRP}_t = \text{RV}_{t+1:t+30} - \text{IV}_t$, em que
 $\text{RV}_{t+1:t+30}$ é a volatilidade realizada nos 30 dias seguintes (R de
 realizado no futuro). Com essa convenção, um prêmio maior corresponde a um
-BVRP mais negativo. Respondemos a quatro perguntas: o prêmio existe? Ele pode ser previsto com a informação
+BVRP mais negativo. Respondemos a quatro perguntas: o prêmio de risco de volatilidade existe? Ele pode ser previsto com a informação
 disponível em $t$? O prêmio previsto prevê linearmente os retornos do Bitcoin?
 Um modelo não linear encontra a relação que o linear não encontra?
-
-\section*{Roteiro e resultados}
-\label{sec:intro-roteiro}
 
 \noindent\textbf{Existência do prêmio.} Medimos o prêmio com a RV dos 30 dias
 seguintes, e não com a volatilidade histórica (VH) dos 30 anteriores, porque a
@@ -41,8 +37,7 @@ cobre o mesmo período. A versão com a VH passada,
 $\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$ (H de histórico), é
 conhecida em $t$, mas supõe que a volatilidade siga um passeio aleatório.
 
-Com o prêmio medido pelo RBVRP, testamos a única hipótese formal
-(H1): o prêmio é negativo em média. O teste compara a média do RBVRP com zero,
+Medido pelo RBVRP, o prêmio é negativo em média. O teste compara a média do RBVRP com zero,
 com erro-padrão de Newey--West de 31 defasagens, que cobre a sobreposição entre
 alvos vizinhos.
 Nas 1.806 datas da amostra, a média é de $-8{,}76$ p.p. ($t = -5{,}15$), e a IV
@@ -65,13 +60,13 @@ mesma data é de $-0{,}02$. Por isso, antes de relacionar o prêmio aos retornos
 prevemos o RBVRP fora da amostra, com 15 variáveis conhecidas em
 $t$ --- volatilidades históricas de 1 a 90 dias, a IV, sua variação diária e
 seus desvios das médias móveis, retornos passados e o prêmio realizado
-defasado --- e cinco modelos: MQO,
+defasado --- e cinco métodos: MQO,
 Ridge, LASSO, floresta aleatória e XGBoost. Reestimamos os modelos a
 cada 30 dias em janela expansiva, e o treino de cada origem exclui os alvos que
 ainda não se realizaram. Na janela expansiva, todos têm erro quadrático fora
 da amostra menor que o da média histórica (o Ridge reduz o da média em 22,5\%), e
 o teste de \citet{clark2007approximately} rejeita a 5\%, para os cinco, a
-hipótese de que as variáveis não acrescentam informação à média. A
+hipótese de que as variáveis não acrescentam informação à média histórica. A
 previsibilidade, porém, é modesta: o \textit{model confidence set} de
 \citet{hansen2011model} não separa os modelos da média histórica, e as
 previsões ficam próximas dela e não antecipam os episódios de prêmio positivo. A relação
@@ -83,7 +78,7 @@ mudança não melhora a previsão fora dela.
 log-retorno do Bitcoin nos $h$ dias seguintes, com $h$ de 1 a 60 dias. A
 análise principal regride o retorno diretamente nas 15 variáveis disponíveis
 em $t$. Com retornos sobrepostos, o teste de Wald com erro-padrão HAC rejeita
-demais, e a inferência usa a rotação circular e o bootstrap em blocos, de
+excessivamente, e a inferência usa a rotação circular e o bootstrap em blocos, de
 tamanho controlado, com o ajuste de Holm para os seis horizontes. Esses testes
 não rejeitam a hipótese de que as variáveis não preveem o retorno, em nenhum
 horizonte nem nos seis de uma vez ($p = 0{,}37$ na amostra de modelagem e
@@ -126,12 +121,9 @@ de 33 observações independentes; os testes têm pouco poder, e a falta de
 rejeição é ausência de evidência, e não evidência de ausência de
 previsibilidade.
 
-\section*{Contribuição}
-\label{sec:intro-contribuicao}
-
 Dois trabalhos estudam o prêmio de volatilidade do Bitcoin com dados da
 Deribit. \citet{alexanderImeraj2019} constroem um índice de volatilidade do
-Bitcoin pelo método do VIX, com mais de 7 milhões de preços de opções coletados
+Bitcoin usando o mesmo método do VIX, com mais de 7 milhões de preços de opções coletados
 a cada 15 minutos entre março de 2019 e março de 2020, e medem o prêmio pelo
 resultado de um \textit{swap} de variância, com a variância realizada ao longo
 da vida do contrato --- uma definição prospectiva. Eles descrevem o prêmio em
@@ -147,19 +139,17 @@ amostra e testamos se a informação usada na previsão antecipa o retorno, como
 \citet{bollerslev2009expected}.
 
 \citet{almeida2024cryptoVRP} usam opções da Deribit de julho de 2017 a dezembro
-de 2022 e medem o prêmio pela variância neutra ao risco menos a física, com a
+de 2022 e medem o prêmio de volatilidade usando a
 variância realizada dos 27 dias anteriores --- uma medida retrospectiva, como o
-HBVRP. Na convenção deles, um prêmio maior é um valor mais positivo; na
+HBVRP. Como calculam a diferença entre as volatilidades implícita e realizada, um prêmio maior é um valor mais positivo; na
 nossa, que subtrai a volatilidade implícita da física, um prêmio maior é
 um BVRP mais negativo. O prêmio médio, de 0,14 em variância anualizada, é muito
 maior que o do S\&P~500. Com dois regimes obtidos pelo agrupamento das
 densidades neutras ao risco na amostra inteira, eles encontram prêmio maior no
 regime de baixa volatilidade. Como \citet{alexanderImeraj2019}, eles não
 preveem o prêmio nem regridem nele o retorno do Bitcoin. A nossa amostra
-é mais recente que a deles: cobre 2023 a 2026 e a aprovação dos
-ETFs de Bitcoin à vista, em janeiro de 2024. O prêmio é medido pela realização
-prospectiva, o RBVRP; o HBVRP, retrospectivo como a medida deles, não é usado
-como medida do prêmio. Também usamos dois regimes
+é mais recente, cobrindo a aprovação dos ETFs de Bitcoin à vista, em janeiro de
+2024. Também usamos dois regimes
 de volatilidade, mas definidos por um corte na VH de 30 dias estimado só com os
 dois primeiros anos da amostra, sem informação posterior às datas
 classificadas, em vez do agrupamento na amostra inteira. Com o HBVRP, o prêmio
@@ -167,16 +157,13 @@ classificadas, em vez do agrupamento na amostra inteira. Com o HBVRP, o prêmio
 $-7{,}26$ p.p. no de alta ---, o mesmo padrão que eles encontram; com o RBVRP,
 a diferença se inverte.
 
-Em trabalho relacionado, \citet{han2026price} mostra que as inovações do DVOL
-semanal formam um fator de risco de volatilidade apreçado no corte transversal
+Finalmente, \citet{han2026price} mostra que as inovações do DVOL
+semanal formam um fator de risco apreçado no corte transversal
 de criptoativos, de dezembro de 2021 a julho de 2024. Ele não mede o prêmio de
 volatilidade. Usamos o mesmo índice, o DVOL, mas para medir o
 prêmio, pela diferença entre a volatilidade realizada nos 30 dias seguintes e o
 DVOL, e para estudar a previsibilidade do retorno do próprio Bitcoin ao longo
 do tempo, e não o corte transversal dos retornos de criptoativos.
-
-\section*{Organização}
-\label{sec:intro-organizacao}
 
 O Capítulo~\ref{chap:referencial} apresenta o referencial teórico: a
 volatilidade implícita, a realizada e a histórica, a definição do prêmio, o mercado de
