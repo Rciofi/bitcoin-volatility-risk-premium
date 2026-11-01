@@ -1,0 +1,20 @@
+variavel,p_publicado,p_aic_agora,p_31,classe_publicada,classe_31,adotada,transformacao
+alvo_bvrp_30d_fut,1.6234636564947978e-10,1.6234636564947978e-10,2.0822424827107237e-05,persistente,persistente,persistente,nível
+vh_1d,8.647545005018174e-07,8.647545005017587e-07,1.005851155569794e-06,persistente,persistente,persistente,nível (longa memória)
+vh_5d,9.049056358029508e-07,9.049056358029664e-07,8.930505731274762e-06,persistente,persistente,persistente,nível (longa memória)
+vh_10d,5.7716003341846274e-06,5.771600334184497e-06,4.659179945460757e-05,persistente,persistente,persistente,nível (longa memória)
+vh_30d,0.0005090991538172,0.0005090991538172843,0.007010222237147604,persistente,persistente,persistente,nível (longa memória)
+vh_60d,0.0280650952384921,0.028065095238492183,0.008247978447559595,persistente,persistente,persistente,nível (longa memória)
+vh_90d,0.1904803072590225,0.19048030725902254,0.11798561677574887,I(1),I(1),longa memória (ADF instável/na fronteira),nível
+iv_30d,0.0844549527919943,0.08445495279199439,0.040693392398723896,persistente,persistente,longa memória (ADF instável/na fronteira),nível
+d_iv_1d,2.800591103897732e-23,2.80059110389711e-23,2.2894323964515755e-19,I(0),I(0),I(0),diferença
+d_iv_5d,8.08673515680483e-18,8.086735156805238e-18,1.0970302076924156e-13,I(0),I(0),I(0),diferença
+iv_menos_ma5d,2.322865872156796e-23,2.3228658721567287e-23,7.31499563735815e-18,I(0),I(0),I(0),desvio da média móvel (média em nível é I(1))
+iv_menos_ma30d,5.557624524829928e-17,5.55762452482977e-17,2.8254993193424838e-11,I(0),I(0),I(0),desvio da média móvel (média em nível é I(1))
+ret_1d,3.612050395127874e-12,3.612050395128724e-12,6.956693513649703e-10,I(0),I(0),I(0),log-diferença de close (I(1))
+ret_acum_5d,1.2818607880840623e-09,1.2818607880839637e-09,2.930627942715353e-08,I(0),I(0),I(0),soma de log-diferenças
+ret_acum_30d,4.1189046971779047e-10,4.118904697178024e-10,9.517701623228025e-05,I(0),I(0),I(0),soma de log-diferenças
+log_close_ma30d,2.5147104055126013e-07,2.514710405512652e-07,8.944229810113781e-07,I(0),I(0),I(0),preço relativo à média móvel (close é I(1))
+vrp_30d,7.659701594384904e-09,7.659701594384904e-09,3.793304046936179e-05,persistente,persistente,persistente,nível (longa memória)
+d_vrp_1d,5.355843170892693e-19,5.355843170893311e-19,7.183311716478255e-18,I(0),I(0),I(0),diferença
+bvrp_realizado_defasado,1.0410015699645507e-09,1.0410015699645507e-09,2.205624054170414e-05,persistente,persistente,persistente,nível
