@@ -110,9 +110,7 @@ medido em volatilidade, é
 \text{VRP}_t = \mathbb{E}(\text{RV}_{t+1:t+h} | I_t) - \text{IV}_t,
 \label{eq:refer-vrp-def}
 \end{equation}
-em que $\mathbb{E}$ denota a expectativa no mundo físico. A diferença entre a
-raiz da variância esperada e a volatilidade esperada é de segunda ordem e não
-é tratada aqui.
+em que $\mathbb{E}$ denota a expectativa no mundo físico.
 
 O BVRP é o prêmio de risco de volatilidade do Bitcoin, com $h = 30$ dias e a
 IV dada pelo índice DVOL da Deribit:
@@ -270,7 +268,11 @@ de três formas: MQO, Ridge e LASSO. Os dois últimos regularizam as estimativas
 dos coeficientes, encolhendo-os em direção a zero. Entre as especificações não
 lineares, usamos as baseadas em árvores, a floresta aleatória e o XGBoost, que
 capturam não linearidades e interações entre variáveis sem especificá-las de
-antemão e medem a importância de cada variável explicativa na previsão. Em
+antemão e medem a importância de cada variável explicativa na previsão. Com
+os cinco métodos, avaliamos se o RBVRP é previsível fora da amostra a partir de
+variáveis de volatilidade, retorno e estado de mercado, contra modelos de
+referência; a floresta aleatória também prevê diretamente o retorno futuro com
+as mesmas variáveis. Em
 todos os métodos com hiperparâmetros, a escolha é feita a cada reestimação pela
 validação cruzada embargada de \citet{lopezdeprado2018advances}, variante da
 validação cruzada em blocos de \citet{racine2000consistent}. A janela de
@@ -352,11 +354,3 @@ Entre suas características, estão:
     \item sensibilidade a padrões sutis, superior à de métodos de agregação
           independente como a floresta aleatória.
 \end{itemize}
-
-Empregamos os cinco métodos --- MQO, LASSO, Ridge, floresta
-aleatória e XGBoost --- para avaliar se o
-RBVRP é previsível fora da amostra a partir de variáveis de volatilidade, retorno
-e estado de mercado, comparando métodos lineares e não lineares contra
-modelos de referência. No Capítulo~\ref{chap:retornos_nao_linear}, a floresta
-aleatória prevê diretamente o retorno futuro com as mesmas variáveis, o que
-permite relações não lineares entre elas e o retorno.
