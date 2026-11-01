@@ -17,7 +17,9 @@ Convencoes (conferidas contra a Tab. 3.1 publicada, reproduzida exatamente):
   - retorno diario = coluna `ret` (log-retorno), em fracao decimal
   - desvio-padrao amostral (ddof=1)
   - assimetria e curtose de Fisher (excesso) SEM correcao de vies (scipy)
-  - ADF: autolag="AIC"; KPSS: regression="c", nlags="auto"
+  - ADF: maxlag=31, autolag=None, regression="c" (31 defasagens, pela
+    sobreposicao de 30 dias; ate a Rodada 4, autolag="AIC");
+    KPSS: regression="c", nlags="auto"
     (mesma convencao de code/validate_tab_3_adf_kpss.py, cuja funcao de
     classificacao e reaproveitada)
 
@@ -145,7 +147,7 @@ def comparativo_row(df, col, amostra):
 
 def adf_kpss_row(s):
     s = s.dropna()
-    adf_stat, adf_p, *_ = adfuller(s, autolag="AIC")
+    adf_stat, adf_p, *_ = adfuller(s, maxlag=31, autolag=None, regression="c")
     kpss_stat, kpss_p, *_ = kpss(s, regression="c", nlags="auto")
     return adf_stat, adf_p, kpss_stat, kpss_p, classifica(adf_p, kpss_p)
 
@@ -257,7 +259,7 @@ def tab_3_2(df, out_dir, bvrp_cols):
         r"\bottomrule",
         r"\end{tabular}",
         r"\par\smallskip",
-        r"\parbox{0.95\linewidth}{\footnotesize\textit{Nota}: ADF com seleção de defasagens por AIC; KPSS com"
+        r"\parbox{0.95\linewidth}{\footnotesize\textit{Nota}: ADF com 31 defasagens, pela sobreposição de 30 dias; KPSS com"
         r" constante e defasagens automáticas. \textit{Alta persistência}: o KPSS rejeita a estacionariedade,"
         r" e o ADF rejeita a raiz unitária ou fica na fronteira; os testes não distinguem longa memória de"
         r" raiz próxima da unitária.}",

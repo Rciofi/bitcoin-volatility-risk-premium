@@ -46,7 +46,7 @@ Modo legado (variável de ambiente BVRP_LEGADO=1): a lista anterior (v4.3),
 arquivo; serve para reproduzir as execuções antigas.
 
 Variáveis de longa memória (volatilidades e iv_30d) ficam em nível, mesmo
-com o ADF na fronteira (vh_90d, iv_30d); só o que tem evidência robusta de
+com o ADF na fronteira (vh_90d, com 31 defasagens); só o que tem evidência robusta de
 raiz unitária é transformado. Resultados ADF/KPSS na amostra final, com a
 classe do teste e a classificação adotada, em
 outputs/T4/dicionario_adf_kpss_T4.csv.
@@ -212,7 +212,7 @@ def main():
     linhas = []
     for c in [ALVO] + FEATURES:
         s = df[c]
-        a = adfuller(s, autolag="AIC")
+        a = adfuller(s, maxlag=31, autolag=None, regression="c")
         k = kpss(s, regression="c", nlags="auto")
         formula, janela, disp, transf = (
             ("RV(t+1..t+30) - IV_t", "[t+1, t+30]", "NÃO: conhecido só em t+30 (é o alvo)", "nível")

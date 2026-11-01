@@ -222,10 +222,11 @@ def main():
              and set(FEATURES_ARVORES) <= set(dic.index),
              f"dicionário com as {len(FEATURES_ARVORES)} variáveis dos modelos")
     nota = (r"$r_t$ é o log-retorno diário e $P_t$, o preço de fechamento. Volatilidades em \% a.a. "
-            r"Valor-$p$ do teste ADF na amostra de modelagem ($N = 1.776$). O preço e as médias móveis da IV "
+            r"Valor-$p$ do teste ADF, com 31 defasagens, na amostra de modelagem ($N = 1.776$). O preço e as "
+            r"médias móveis da IV "
             r"nunca entram sozinhos em nível: o preço entra por log-retornos e pelo log da razão com a sua média "
             r"móvel, e as médias móveis da IV, pelo desvio da IV em relação a elas. As volatilidades "
-            r"entram em nível, inclusive $\text{VH}_{t-89:t}$ e $\text{IV}_t$, cujo ADF fica na fronteira. "
+            r"entram em nível, inclusive $\text{VH}_{t-89:t}$, cujo ADF fica na fronteira. "
             r"Os modelos lineares e as árvores usam as mesmas variáveis.")
     with open(os.path.join(dir_tab, "tab_dicionario.tex"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tabela("Variáveis explicativas, todas conhecidas no fim do dia $t$.", "tab:prev-dicionario",

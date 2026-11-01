@@ -46,11 +46,13 @@ A Tabela~\ref{tab:prev-dicionario} lista as 15 variáveis explicativas, as mesma
 lineares e nas árvores.
 
 O tratamento das volatilidades segue os testes de raiz unitária: elas
-entram em nível, mesmo quando o teste ADF fica na fronteira, como na
-volatilidade histórica de 90 dias ($p = 0{,}19$) e na IV ($p = 0{,}08$): em
+entram em nível, mesmo quando o teste ADF, com 31 defasagens, fica na
+fronteira, como na volatilidade histórica de 90 dias ($p = 0{,}118$): em
 janelas móveis longas, observações vizinhas compartilham quase todos os
 retornos (89 de 90 dias), o que gera mecanicamente persistência e reduz o poder do
-teste. O HBVRP, sua variação diária e a variação de cinco dias da IV ficam fora
+teste. Na IV, o ADF rejeita a raiz unitária a 5\% na amostra de modelagem
+($p = 0{,}041$), mas não na amostra completa do Capítulo~\ref{chap:dados}
+($p = 0{,}217$). O HBVRP, sua variação diária e a variação de cinco dias da IV ficam fora
 das variáveis explicativas. Com a VH de 30 dias e a IV no modelo,
 $\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$ é a diferença de duas
 delas, e sua variação diária é a da VH de 30 dias menos a da IV; a variação de
