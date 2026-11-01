@@ -44,13 +44,16 @@ cauda \citep{carr2009variance}. Assim, os seguintes fatores podem influenciar a 
           entra na formação dos
           preços das opções e, portanto, da IV, sobretudo em preços de
           exercício fora do dinheiro;
-    \item \textbf{estrutura de \textit{skew}/\textit{smile}}: a IV varia entre
-          preços de exercício e vencimentos. Parte dessa variação vem da
-          própria distribuição do subjacente: quando a IV é calculada por
-          Black--Scholes, que supõe retornos sem saltos, a assimetria e os
-          saltos negativos exigem IV maiores nos preços de exercício baixos,
-          o que gera o sorriso de volatilidade \citep{pan2006jumpRisk,
-          gatheral2011volsurface};
+    \item \textbf{estrutura de \textit{skew}/\textit{smile}}: quando a IV é
+          calculada por Black--Scholes, que supõe retornos sem saltos, ela varia
+          entre preços de exercício e vencimentos: a assimetria e os saltos
+          negativos exigem IV maiores nos preços de exercício baixos, o que gera
+          o sorriso de volatilidade \citep{pan2006jumpRisk,
+          gatheral2011volsurface}. O DVOL, assim como o VIX, é um índice livre
+          de modelo, que agrega os preços de exercício num horizonte de 30 dias
+          (Seção~\ref{sec:refer-dvol}); para o nosso objeto, o DVOL é um único
+          valor por data, que não varia com o preço de exercício nem com o
+          vencimento;
     \item \textbf{eventos esperados}: anúncios regulatórios, atualizações de rede,
           vencimentos relevantes e mudanças de regime percebidas;
     \item \textbf{condições de liquidez}: diferença entre os preços de compra e
@@ -61,8 +64,8 @@ cauda \citep{carr2009variance}. Assim, os seguintes fatores podem influenciar a 
 Em mercados tradicionais, a superfície de volatilidade apresenta padrões
 estilizados bem documentados, como \textit{smile} e \textit{skew}, associados a
 distribuições assimétricas e a risco de cauda. No caso do Bitcoin, a curva de
-volatilidade implícita tende a apresentar inclinação mais acentuada e maior
-sensibilidade a fluxos de curto prazo, refletindo a elevada incerteza do ativo,
+volatilidade implícita tende a apresentar \textit{skew} mais acentuado e
+estrutura a termo mais inclinada nos vencimentos curtos, refletindo a elevada incerteza do ativo,
 a negociação contínua e a menor maturidade relativa do mercado, em linha com a
 literatura sobre superfícies de volatilidade \citep{gatheral2011volsurface}.
 
