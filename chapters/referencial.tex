@@ -23,8 +23,9 @@ variância esperada no mundo neutro ao risco:
 \label{eq:refer-iv2}
 \end{equation}
 em que $\text{RV}^2_{t+1:t+h}$ é a variância realizada entre $t+1$ e $t+h$
-(Seção~\ref{sec:refer-rv}), o asterisco denota a expectativa no mundo neutro ao
-risco e $I_t$, a informação disponível em $t$. Aqui,
+(Seção~\ref{sec:refer-rv}), o asterisco em $\mathbb{E}^*$ denota que a
+expectativa é calculada no mundo neutro ao risco, e $I_t$ é a informação
+disponível em $t$. Aqui,
 a IV não vem da inversão de um modelo de precificação, como o de Black--Scholes:
 o índice DVOL da Deribit, assim como o VIX, é uma estimativa livre de modelo,
 extraída diretamente dos preços de opções fora do dinheiro
@@ -86,11 +87,11 @@ Para calcular o prêmio de volatilidade, usamos $h = 30$ dias corridos, como na
 volatilidade implícita; janelas de 1, 5, 10, 60 e 90 dias aparecem apenas como
 variáveis explicativas nos capítulos de previsão.
 
-A literatura clássica de volatilidade realizada, especialmente os trabalhos de
+A literatura clássica de volatilidade realizada, especialmente
 \citet{andersen2003realized} e \citet{corsi2009har}, estabelece a base teórica
-para a construção de estimadores de volatilidade, além de documentar a
-presença de persistência temporal e estrutura de memória longa na dinâmica da
-volatilidade, fatos estilizados também observados em criptoativos.
+para a construção de estimadores de volatilidade. Esses trabalhos documentam
+ainda a elevada persistência da volatilidade, que aparece igualmente em
+criptoativos.
 \section{Prêmio de risco de volatilidade}
 \label{sec:refer-vrp-teorico}
 
@@ -145,7 +146,7 @@ A literatura empírica sobre prêmios de risco de volatilidade documenta, em mú
 
 Adotamos a convenção da volatilidade física menos a implícita. Sob esta convenção, valores negativos correspondem ao estado típico em que a volatilidade implícita supera a volatilidade física --- interpretação consistente com um prêmio pago pelos compradores de opções como proteção contra choques de variância. Quanto mais negativo o BVRP, maior o prêmio de seguro embutido nos preços de opções. Episódios de RBVRP positivo ($\text{RV} > \text{IV}$) representam situações em que a volatilidade dos 30 dias seguintes supera a antecipada pelo mercado, tipicamente associadas a choques exógenos, liquidações em cascata ou movimentos abruptos não precificados.
 
-A literatura também documenta que a volatilidade exibe persistência temporal elevada, com memória longa \citep{corsi2009har}. Por um lado, espera-se menos persistência no RBVRP do que nas medidas de volatilidade, porque boa parte dessa persistência é comum entre as volatilidades realizada e implícita. Por outro lado, como o RBVRP mede diariamente volatilidades realizadas de 30 dias, espera-se mais persistência do que na frequência mensal, por conta da sobreposição de 29 dias entre dias consecutivos. Essa persistência justifica os procedimentos econométricos adotados nos capítulos seguintes: erros-padrão de Newey--West calibrados ao horizonte e inferência por reamostragem em blocos. \citet{stambaugh1999} mostra que, quando o regressor de uma regressão preditiva é persistente e suas inovações se correlacionam com as do retorno, o estimador de MQO do coeficiente é enviesado em amostras finitas. A reamostragem em blocos aproxima a distribuição do estimador em amostra finita e torna a inferência válida nesse caso.
+A literatura também documenta que a volatilidade exibe persistência temporal elevada \citep{corsi2009har}. Por um lado, espera-se menos persistência no RBVRP do que nas medidas de volatilidade, porque boa parte da persistência das volatilidades realizada e implícita é comum. Por outro lado, como o RBVRP mede diariamente volatilidades realizadas de 30 dias, espera-se mais persistência do que na frequência mensal, por conta da sobreposição de 29 dias entre dias consecutivos. Essa persistência justifica os procedimentos econométricos adotados nos capítulos seguintes: erros-padrão de Newey--West calibrados ao horizonte e inferência por reamostragem em blocos. \citet{stambaugh1999} mostra que, quando o regressor de uma regressão preditiva é persistente e suas inovações se correlacionam com as do retorno, o estimador de MQO do coeficiente é enviesado em amostras finitas. A reamostragem em blocos aproxima a distribuição do estimador em amostra finita e torna a inferência válida nesse caso.
 
 Do ponto de vista teórico, a distinção entre medida neutra ao risco (associada a
 preços de opções) e medida física (associada a retornos observados) implica que
@@ -189,8 +190,8 @@ A combinação destes fatores produz três características empíricas relevante
 a nossa análise: (i) o RBVRP do Bitcoin é negativo em média
 mas exibe distribuição assimétrica, com cauda direita mais pesada que no mercado de ações;
 (ii) o sinal do prêmio é instável em horizontes curtos, com episódios
-significativos de inversão; e (iii) os limiares da volatilidade e do prêmio
-variam ao longo do tempo, de modo que um corte estimado com a amostra inteira
+significativos de inversão; e (iii) os quantis da volatilidade e do prêmio
+mudam ao longo do tempo, de modo que um corte estimado com a amostra inteira
 usaria informação posterior às datas que classifica. Por isso, o corte entre os
 regimes usa só dados disponíveis até cada data, fixado na primeira janela de
 estimação ou reestimado em cada origem (Seção~\ref{sec:met-regimes}). Os
@@ -234,8 +235,8 @@ Essas características tornam o BVRP um objeto empírico mais rico, porém mais
 volátil, do que em mercados tradicionais. A
 liquidez, a assimetria dos fluxos e a microestrutura também podem afetar a
 formação da curva de IV no Bitcoin, um mercado menos maduro e mais fragmentado que os
-tradicionais; sobre superfícies de volatilidade em geral, ver
-\citet{gatheral2011volsurface}.
+tradicionais \citep[sobre superfícies de volatilidade em geral,
+ver][]{gatheral2011volsurface}.
 
 \subsection{O índice DVOL e a comparação com o VIX}
 \label{sec:refer-dvol}
@@ -261,16 +262,18 @@ mostram que modelos baseados em árvores, redes neurais e técnicas de regulariz
 são capazes de capturar relações não lineares e de alta dimensão entre
 variáveis explicativas e retornos de ativos.
 
-Empregamos cinco métodos supervisionados, organizados em duas
-famílias: métodos de estimação do modelo linear --- MQO, Ridge e LASSO, em que os dois
-últimos introduzem regularização sobre a versão não penalizada ---; e métodos
-baseados em árvores (floresta aleatória e XGBoost),
-utilizados pela capacidade de capturar não linearidades e interações entre
-variáveis sem especificá-las de antemão, e de medir a importância de cada
-variável explicativa na previsão. Em todos os modelos com hiperparâmetros, a validação
-cruzada embargada faz a escolha a cada reestimação: a janela de treino de
-cada dobra termina 30 dias antes da janela de validação, de modo que nenhum
-alvo de treino se sobreponha aos de validação (Capítulo~\ref{chap:previsao_bvrp}).
+Consideramos especificações lineares e não lineares. Estimamos o modelo linear
+de três formas: MQO, Ridge e LASSO. Os dois últimos regularizam as estimativas
+dos coeficientes, encolhendo-os em direção a zero. Entre as especificações não
+lineares, usamos as baseadas em árvores, a floresta aleatória e o XGBoost, que
+capturam não linearidades e interações entre variáveis sem especificá-las de
+antemão e medem a importância de cada variável explicativa na previsão. Em
+todos os modelos com hiperparâmetros, a escolha é feita a cada reestimação pela
+validação cruzada embargada de \citet{lopezdeprado2018advances}, variante da
+validação cruzada em blocos de \citet{racine2000consistent}. A janela de
+treino de cada dobra termina 30 dias antes da janela de validação, de modo que
+nenhum alvo de treino se sobreponha aos de validação
+(Capítulo~\ref{chap:previsao_bvrp}).
 
 \subsection{Métodos lineares: MQO, Ridge e LASSO}
 

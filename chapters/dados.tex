@@ -44,7 +44,11 @@ A Tabela~\ref{tab:dados-descritivas} apresenta estatísticas descritivas das
 principais variáveis empregadas na análise empírica, incluindo média, desvio
 padrão, quantis e valores mínimo e máximo. Tanto a volatilidade implícita
 quanto as volatilidades realizada e histórica exibem elevada variabilidade,
-refletindo a natureza altamente volátil do mercado de criptoativos. O RBVRP
+refletindo a natureza altamente volátil do mercado de criptoativos. Por
+construção, a RV e a VH de 30 dias são a mesma série deslocada em 30 dias (a
+RV de $t$ é a VH de $t+30$); assim, as duas séries têm os mesmos valores,
+exceto nos 30 dias das extremidades da amostra. O mesmo não vale para o RBVRP
+e o HBVRP, porque os dois subtraem a IV da própria data $t$. O RBVRP
 tem média de $-8{,}76$ p.p., e o HBVRP, de $-8{,}63$ p.p., consistente com a
 existência de
 uma compensação paga pelos investidores para se protegerem do risco de

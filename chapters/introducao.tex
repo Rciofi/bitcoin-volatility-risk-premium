@@ -14,8 +14,10 @@ de Bitcoin ocorria nela \citep{alexanderImeraj2019}. Desde 24 de março de 2021,
 a Deribit publica o DVOL, índice de volatilidade implícita de 30 dias
 construído a partir dos preços dessas opções \citep{han2026price}.
 
-A volatilidade implícita nas opções não é só uma previsão da volatilidade
-futura: ela embute um prêmio. Em ações, a volatilidade implícita supera, em
+A volatilidade implícita nas opções não é uma previsão da volatilidade
+futura no mundo físico: ela corresponde à volatilidade esperada no mundo neutro
+ao risco, e a diferença entre as duas expectativas é o prêmio de risco de
+volatilidade. Em ações, a volatilidade implícita supera, em
 média, a volatilidade realizada: os compradores de opções pagam um prêmio para
 se proteger do risco de volatilidade, e esse prêmio ajuda a prever os retornos
 futuros do índice \citep{bollerslev2009expected}. Estudamos o
@@ -37,26 +39,29 @@ cobre o mesmo período. A versão com a VH passada,
 $\text{HBVRP}_t = \text{VH}_{t-29:t} - \text{IV}_t$ (H de histórico), é
 conhecida em $t$, mas supõe que a volatilidade siga um passeio aleatório.
 
-Medido pelo RBVRP, o prêmio é negativo em média. O teste compara a média do RBVRP com zero,
-com erro-padrão de Newey--West de 31 defasagens, que cobre a sobreposição entre
-alvos vizinhos.
-Nas 1.806 datas da amostra, a média é de $-8{,}76$ p.p. ($t = -5{,}15$), e a IV
-supera a RV dos 30 dias seguintes em 72\% das datas: o prêmio existe. A
-distribuição da VH de 30 dias é bimodal, o que indica dois regimes de
-volatilidade; estimamos o corte entre eles, de $37{,}3\%$ a.a., só
-com os dois primeiros anos da amostra, para que nenhuma data seja classificada
-com informação posterior a ela. No regime de baixa volatilidade, a IV supera a VH
+Medido pelo RBVRP, o prêmio é negativo em média. Nas 1.806 datas da amostra,
+a média é de $-8{,}76$ p.p., com estatística $t$ de $-5{,}15$, calculada com
+erro-padrão de Newey--West de 31 defasagens para controlar a sobreposição de
+30 dias do RBVRP. A IV supera a RV dos 30 dias seguintes em 72\% das datas: o
+prêmio existe. Como a distribuição da VH de 30 dias é bimodal, indicando a
+presença de dois regimes de volatilidade, estudamos como o prêmio se comporta
+em cada regime. Estimamos o corte entre os regimes, de $37{,}3\%$ a.a., só com
+os dois primeiros anos da amostra, para que nenhuma data seja classificada com
+informação posterior a ela. Em períodos de baixa volatilidade, a IV supera a VH
 dos 30 dias anteriores, mas não a RV dos 30 seguintes: o HBVRP indica um
 prêmio maior nesse regime, e o RBVRP, nenhum. As duas medidas estimam o mesmo
 prêmio, mas o HBVRP é uma observação duplamente ruidosa: soma o erro da
 hipótese de passeio aleatório à diferença entre a volatilidade esperada e a
 realizada nos 30 dias anteriores.
 
-\noindent\textbf{Previsão do prêmio.} O RBVRP de $t$ só é conhecido em $t+30$ e,
-por isso, não pode ser usado como informação disponível em $t$. O HBVRP é
-conhecido em $t$, mas é uma estimativa ruidosa do prêmio: a correlação entre o
-HBVRP e o RBVRP na
-mesma data é de $-0{,}02$. Por isso, antes de relacionar o prêmio aos retornos,
+\noindent\textbf{Previsão do prêmio.} O BVRP não é observado em $t$, porque é a
+diferença entre as volatilidades esperadas no mundo físico e no mundo neutro
+ao risco. Como o RBVRP usa a volatilidade realizada nos 30 dias seguintes no
+lugar da sua expectativa condicional, ele não é conhecido em $t$: só é revelado
+em $t+30$. Já o HBVRP é observado em $t$, porque usa a VH dos 30 dias
+anteriores, mas só é uma estimativa não enviesada do BVRP se a volatilidade
+seguir um passeio aleatório sem deriva. Na mesma data, a correlação entre o
+HBVRP e o RBVRP é de $-0{,}02$. Por isso, antes de relacionar o prêmio aos retornos,
 prevemos o RBVRP fora da amostra, com 15 variáveis conhecidas em
 $t$ --- volatilidades históricas de 1 a 90 dias, a IV, sua variação diária e
 seus desvios das médias móveis, retornos passados e o prêmio realizado
