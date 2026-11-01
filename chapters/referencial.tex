@@ -268,7 +268,7 @@ dos coeficientes, encolhendo-os em direção a zero. Entre as especificações n
 lineares, usamos as baseadas em árvores, a floresta aleatória e o XGBoost, que
 capturam não linearidades e interações entre variáveis sem especificá-las de
 antemão e medem a importância de cada variável explicativa na previsão. Em
-todos os modelos com hiperparâmetros, a escolha é feita a cada reestimação pela
+todos os métodos com hiperparâmetros, a escolha é feita a cada reestimação pela
 validação cruzada embargada de \citet{lopezdeprado2018advances}, variante da
 validação cruzada em blocos de \citet{racine2000consistent}. A janela de
 treino de cada dobra termina 30 dias antes da janela de validação, de modo que
@@ -338,7 +338,7 @@ O modelo que usamos é o XGBoost \citep{chen2016xgboost}, uma
 implementação de \textit{gradient boosting}. A validação cruzada embargada
 escolhe os hiperparâmetros --- número de árvores, taxa de aprendizado,
 profundidade e peso mínimo por folha --- a cada reestimação, como nos demais
-modelos (Capítulo~\ref{chap:previsao_bvrp}).
+métodos (Capítulo~\ref{chap:previsao_bvrp}).
 
 Entre suas características, estão:
 

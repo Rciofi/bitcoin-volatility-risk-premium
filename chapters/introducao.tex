@@ -69,11 +69,11 @@ defasado --- e cinco métodos: MQO,
 Ridge, LASSO, floresta aleatória e XGBoost. Reestimamos os modelos a
 cada 30 dias em janela expansiva, e o treino de cada origem exclui os alvos que
 ainda não se realizaram. Na janela expansiva, todos têm erro quadrático fora
-da amostra menor que o da média histórica (o Ridge reduz o da média em 22,5\%), e
+da amostra menor que o da média histórica, e
 o teste de \citet{clark2007approximately} rejeita a 5\%, para os cinco, a
 hipótese de que as variáveis não acrescentam informação à média histórica. A
 previsibilidade, porém, é modesta: o \textit{model confidence set} de
-\citet{hansen2011model} não separa os modelos da média histórica, e as
+\citet{hansen2011model} não separa os métodos da média histórica, e as
 previsões ficam próximas dela e não antecipam os episódios de prêmio positivo. A relação
 entre as variáveis e o prêmio muda entre os regimes dentro da amostra, mas essa
 mudança não melhora a previsão fora dela.
@@ -85,26 +85,22 @@ análise principal regride o retorno diretamente nas 15 variáveis disponíveis
 em $t$. Com retornos sobrepostos, o teste de Wald com erro-padrão HAC rejeita
 excessivamente, e a inferência usa a rotação circular e o bootstrap em blocos, de
 tamanho controlado, com o ajuste de Holm para os seis horizontes. Esses testes
-não rejeitam a hipótese de que as variáveis não preveem o retorno, em nenhum
-horizonte nem nos seis de uma vez ($p = 0{,}37$ na amostra de modelagem e
-$0{,}48$ nas 987 datas fora da amostra), e nenhum método linear supera a média
-histórica fora da amostra (MQO: Clark--West de $p = 0{,}029$ em $h = 1$;
-ajustado, 0,172). Como fator único, o BVRP previsto pelo Ridge tem relação
-negativa com o retorno nos seis horizontes, na direção de
-\citet{bollerslev2009expected}, mas nenhum horizonte é significante depois do
-ajuste de Holm, nem com o BVRP previsto tratado como dado nem como regressor
-gerado: em $h = 1$, o bootstrap dá
-$p = 0{,}013$ (ajustado, 0,078) e a rotação, 0,043 (ajustado, 0,260), e o teste
-nos seis horizontes dá $p = 0{,}159$. A
+não rejeitam, a 5\%, a hipótese de que as variáveis não preveem o retorno, em
+nenhum horizonte nem nos seis de uma vez, e nenhum método linear supera a média
+histórica fora da amostra depois do ajuste de Holm. Como fator único, o BVRP
+previsto pelo Ridge tem relação negativa com o retorno nos seis horizontes, na
+direção de \citet{bollerslev2009expected}, mas a relação não é significante a
+5\% em nenhum horizonte depois do ajuste de Holm, com o BVRP previsto tratado
+como dado ou como regressor gerado. Nos seis horizontes de uma vez, o resultado
+depende da janela de exclusão da rotação e só rejeita a 5\% com a mais longa. A
 diferença entre os regimes depende da posição do corte.
 
 \noindent\textbf{Previsibilidade não linear.} Como a diferença entre os regimes depende
 de um corte fixado de antemão, aplicamos uma floresta aleatória
 diretamente ao retorno, que escolhe sozinha os cortes nas volatilidades. Ela
-não supera a média histórica em nenhum horizonte depois do ajuste de Holm
-(floresta: menor valor-$p$ do Clark--West de 0,072, em $h = 20$; ajustado,
-0,430), e o $R^2$ dentro da amostra, de 1\% a 21\%, contra o de fora negativo
-nos horizontes longos, indica sobreajuste. Na forma $\hat f(X_t) - \text{IV}_t$,
+não supera a média histórica em nenhum horizonte depois do ajuste de Holm, e o
+$R^2$ dentro da amostra, bem acima do de fora, que é negativo nos horizontes
+longos, indica sobreajuste. Na forma $\hat f(X_t) - \text{IV}_t$,
 a floresta aleatória prevê o RBVRP pior que a média histórica, resultado
 sensível à lista de variáveis, e o BVRP previsto por ela não tem relação com o
 retorno. As árvores que preveem o RBVRP cortam a VH de 30 dias,
@@ -173,7 +169,7 @@ do tempo, e não o corte transversal dos retornos de criptoativos.
 O Capítulo~\ref{chap:referencial} apresenta o referencial teórico: a
 volatilidade implícita, a realizada e a histórica, a definição do prêmio, o mercado de
 opções de Bitcoin e os modelos de aprendizado de máquina. O
-Capítulo~\ref{chap:dados} descreve os dados, testa H1, define os regimes e as variáveis dos modelos. O
+Capítulo~\ref{chap:dados} descreve os dados, testa a existência do prêmio, define os regimes e as variáveis dos modelos. O
 Capítulo~\ref{chap:metodologia} formaliza as questões, as amostras, os modelos
 e a inferência. O Capítulo~\ref{chap:previsao_bvrp} prevê o RBVRP, e os
 Capítulos~\ref{chap:retornos_linear} e~\ref{chap:retornos_nao_linear} testam se

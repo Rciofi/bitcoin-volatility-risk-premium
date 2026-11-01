@@ -2,7 +2,7 @@
 \label{chap:dados}
 
 Este capítulo descreve as bases de dados que utilizamos, testa a
-existência do prêmio de risco de volatilidade do Bitcoin (H1), apresenta uma
+existência do prêmio de risco de volatilidade do Bitcoin, apresenta uma
 análise exploratória das principais variáveis de interesse e define as
 variáveis e os horizontes de previsão dos capítulos seguintes. O objetivo é
 caracterizar as propriedades estatísticas do prêmio, bem como sua relação
@@ -89,10 +89,10 @@ antecipado na Seção~\ref{sec:refer-vrp-teorico}.
 \section{Existência do prêmio}
 \label{sec:dados-h1}
 
-A hipótese formal que testamos (H1) é que o prêmio é negativo em média,
+A hipótese formal que testamos é que o prêmio é negativo em média,
 $\mathbb{E}(\text{BVRP}_t) < 0$. Como
 $\mathbb{E}(\text{RBVRP}_t | I_t) = \text{BVRP}_t$, a lei das expectativas
-iteradas dá $\mathbb{E}(\text{RBVRP}_t) = \mathbb{E}(\text{BVRP}_t)$: H1
+iteradas dá $\mathbb{E}(\text{RBVRP}_t) = \mathbb{E}(\text{BVRP}_t)$. Portanto, a hipótese
 equivale a dizer que a volatilidade implícita supera, em média, a volatilidade
 realizada nos 30 dias seguintes. O teste compara a média do RBVRP com zero,
 com erro-padrão de Newey--West: núcleo de Bartlett com $h+1 = 31$ defasagens
